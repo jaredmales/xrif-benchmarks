@@ -51,7 +51,7 @@ Every case reconstructed all input bytes. Percent changes below use each camera'
 | Science | Zstd | +4.19% | +5.24% | +1.28% | −0.27% | −0.0089% |
 | Science | Adaptive zlib | +5.87% | +7.34% | +2.65% | −0.15% | −0.0095% |
 
-The [eight-frame science result](../../../../xrif/agents/plans/2026-12/2026-12-27-xrif-development.md#fixed-spatial-predictors) had suggested a larger benefit from 9×9. The reference overhead falls from one extra frame per eight to one per 512. Fixed 9×9 retained a slight advantage on the full science cube with both codecs.
+The [eight-frame science result](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-27-xrif-development.md#fixed-spatial-predictors) had suggested a larger benefit from 9×9. The reference overhead falls from one extra frame per eight to one per 512. Fixed 9×9 retained a slight advantage on the full science cube with both codecs.
 
 Fixed 9×9 with adaptive zlib took 508,051,546 bytes on science. That saved 718,718 bytes (0.14%) over MEAN-100 with hybrid. Encoding and decoding took 15.11 and 13.14 seconds with one worker, compared with 2.74 and 1.43 seconds for hybrid. With four workers those times were 4.54 and 5.04 seconds versus 1.05 and 0.48 seconds. Applying 9×9 to just the adaptive zlib MEAN reference saved 48,475 bytes compared with the ordinary PIXELL reference. None of the reference substitutions changed total bytes by as much as 0.032% on any cube.
 

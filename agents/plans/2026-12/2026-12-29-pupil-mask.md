@@ -6,7 +6,7 @@ The [PWFS2 BITPACK figure](2026-12-28-bitpack-figure.md) shows pupil structure i
 
 ## Experiment
 
-Use the [full camera cubes](2026-12-28-full-camera-benchmarks.md), the working [Hybrid sampler](../../../../xrif/agents/plans/2026-12/2026-12-28-hybrid-throughput.md), zlib 1.3.1 and Zstd 1.5.7. The [driver](../../../experiments/mean/pupil_mask.py) uses the existing single-worker runner for Zstd at the XRIF default level −1 and the [profiler](../../../README.md#hybrid-cpu-profile) for Hybrid. Each stream uses signed 16-bit BITPACK with the same temporal predictor. Keep pixel order within each region and preserve all frame times. In the split case each region has its own PIXELL-differenced reference. Their pixel counts add up to one complete reference. Geometry and ordering can affect reference coding, plane padding and sampler decisions.
+Use the [full camera cubes](2026-12-28-full-camera-benchmarks.md), the working [Hybrid sampler](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-28-hybrid-throughput.md), zlib 1.3.1 and Zstd 1.5.7. The [driver](../../../experiments/mean/pupil_mask.py) uses the existing single-worker runner for Zstd at the XRIF default level −1 and the [profiler](../../../README.md#hybrid-cpu-profile) for Hybrid. Each stream uses signed 16-bit BITPACK with the same temporal predictor. Keep pixel order within each region and preserve all frame times. In the split case each region has its own PIXELL-differenced reference. Their pixel counts add up to one complete reference. Geometry and ordering can affect reference coding, plane padding and sampler decisions.
 
 Select one mask for the entire cube.
 

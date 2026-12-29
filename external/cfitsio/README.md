@@ -1,6 +1,6 @@
 # Rice codecs
 
-The standard benchmark uses [ricecomp.c](ricecomp.c). XRIF's [optimized implementation](../../../xrif/src/optimized_ricecomp.c) and its [private header](../../../xrif/src/optimized_ricecomp.h) are shared by XRIF and the [paired experiment](../../experiments/rice/README.md). The experiment checks identical single-stream output. XRIF [method 150](../../../xrif/doc/header-format.md#chunked-rice-payload) writes a length directory and one stream per chunk.
+The standard benchmark uses [ricecomp.c](ricecomp.c). XRIF's [optimized implementation](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/src/optimized_ricecomp.c) and its [private header](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/src/optimized_ricecomp.h) are shared by XRIF and the [paired experiment](../../experiments/rice/README.md). The experiment checks identical single-stream output. XRIF [method 150](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/doc/header-format.md#chunked-rice-payload) writes a length directory and one stream per chunk.
 
 See [How CFITSIO encodes a 16-bit Rice stream](rice.md) for the predictor, block selection, bit layout, worked examples and buffer bound.
 

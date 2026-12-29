@@ -1,6 +1,6 @@
 # XRIF benchmarks
 
-Run verified compression comparisons, test predictors, profile Hybrid and reproduce the [full camera study](agents/plans/2026-12/2026-12-28-full-camera-benchmarks.md). Each measured round trip produces one CSV row. The runner checks every decoded byte. Synthetic inputs work with bundled LZ4 alone.
+Run verified [XRIF](https://github.com/jaredmales/xrif) compression comparisons, test predictors, profile Hybrid and reproduce the [full camera study](agents/plans/2026-12/2026-12-28-full-camera-benchmarks.md). Each measured round trip produces one CSV row. The runner checks every decoded byte. Synthetic inputs work with bundled LZ4 alone.
 
 ## Build and run
 
@@ -41,7 +41,7 @@ Use `--config Release` and the corresponding configuration directory with multi-
 | `XRIF_BENCHMARK_JXL` | `AUTO` | Enable lossless JPEG XL when libjxl is detected. Use `ON` to require the encoder and decoder or `OFF` to skip discovery. |
 | `XRIF_BENCHMARK_BLOSC2` | `AUTO` | Enable Blosc2 when its C context API is found. Use `ON` to require it or `OFF` to skip discovery. The comparison requires Zstd support in Blosc2. |
 
-The default case uses the small, uneven cube from the [parallel packing regression](../xrif/agents/plans/2026-12/2026-12-23-parallel-packing.md). It checks the pipeline quickly. Use larger inputs to compare throughput. To compare a single worker with four OpenMP workers, keep every other option fixed.
+The default case uses the small, uneven cube from the [parallel packing regression](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-23-parallel-packing.md). It checks the pipeline quickly. Use larger inputs to compare throughput. To compare a single worker with four OpenMP workers, keep every other option fixed.
 
 ```sh
 build-bench/xrif_benchmark --width 120 --height 120 --frames 512 \
@@ -152,7 +152,7 @@ The [original camera cases](agents/plans/2026-12/2026-12-23-benchmark-framework.
 
 ## Choosing a predictor
 
-Use the same input, codec, reorder method and worker count when comparing spatial and temporal prediction. For example, to reproduce the [predictor comparison](../xrif/agents/plans/2026-12/2026-12-25-pixell-auto.md) on PWFS2 with Zstd enabled, run
+Use the same input, codec, reorder method and worker count when comparing spatial and temporal prediction. For example, to reproduce the [predictor comparison](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-25-pixell-auto.md) on PWFS2 with Zstd enabled, run
 
 ```sh
 cube=datasets/data/aol0_wfsim.11_20_27.099960459.fits
@@ -167,7 +167,7 @@ done
 
 <a id="experimental-mean-image"></a>
 
-Use `--difference paeth` for two-dimensional Paeth prediction or `--difference mean-paeth` to apply it only to the MEAN-100 reference. Both use the [integer Paeth rule](../xrif/doc/header-format.md#paeth-prediction). Specify `--reorder bitpack` for direct comparisons with PIXELL and MEAN.
+Use `--difference paeth` for two-dimensional Paeth prediction or `--difference mean-paeth` to apply it only to the MEAN-100 reference. Both use the [integer Paeth rule](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/doc/header-format.md#paeth-prediction). Specify `--reorder bitpack` for direct comparisons with PIXELL and MEAN.
 
 ### Mean image
 
@@ -175,7 +175,7 @@ The runner and sweep default to `--difference mean`, the native XRIF predictor w
 
 Each sampled index is the center of an equal time interval over the selected range. XRIF computes the mean per pixel and depth plane, rounding ties away from zero. It encodes every frame relative to this image modulo 65536, appends the PIXELL-differenced reference and compresses the sequence as one stream. Sampling, prediction, reference storage, packing and compression are included in the measurements. The decoded reference suffices for exact reconstruction. The original dimensions and byte count exclude the extra frame. Native MEAN needs one handle in single mode or two in persistent mode.
 
-See the [sampling experiment](../xrif/agents/plans/2026-12/2026-12-27-sampled-mean.md), [individual timings](experiments/mean/sampled.csv) and [native implementation and crossover results](../xrif/agents/plans/2026-12/2026-12-27-native-mean.md).
+See the [sampling experiment](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-27-sampled-mean.md), [individual timings](experiments/mean/sampled.csv) and [native implementation and crossover results](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-27-native-mean.md).
 
 The runner exposes four implementations of the full mean predictor. The comparison uses BITPACK for all four. The implementation comparison (`mean_interleaved.png`) shows elapsed time relative to the original staged implementation at matching worker counts. The [measurements](plots/mean_interleaved.csv) include 12 interleaved rounds per case on the frame ranges shown.
 
@@ -188,9 +188,9 @@ The runner exposes four implementations of the full mean predictor. The comparis
 
 The last three implementations share the fused decoder. It unpacks the final reference first, reverses PIXELL and reconstructs the original frames independently. The two optimized mean calculations use 4,096-pixel tiles of signed 32-bit sums through 65,536 frames, widening before rounding. Longer sequences use 2,048-pixel tiles of signed 64-bit sums. Scalar accumulation is available without AVX2.
 
-The fast paths require little-endian frames with a multiple of eight samples across all depth planes so each frame starts on a byte boundary in every bit plane. On other inputs native MEAN separates differencing from reordering. The three experimental controls require an extra handle for the reference. Explicit `mean-fused` and `mean-tiled` requests fail on those inputs. Use `--suite mean-optimization` in place of `--suite mean` below to generate both comparisons on full cubes with six consecutive measurements per case. The separate interleaved figure is available from the archive. See the [optimization notes](../xrif/agents/plans/2026-12/2026-12-27-mean-bitpack-optimization.md) for the timing boundaries and choice of default.
+The fast paths require little-endian frames with a multiple of eight samples across all depth planes so each frame starts on a byte boundary in every bit plane. On other inputs native MEAN separates differencing from reordering. The three experimental controls require an extra handle for the reference. Explicit `mean-fused` and `mean-tiled` requests fail on those inputs. Use `--suite mean-optimization` in place of `--suite mean` below to generate both comparisons on full cubes with six consecutive measurements per case. The separate interleaved figure is available from the archive. See the [optimization notes](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-27-mean-bitpack-optimization.md) for the timing boundaries and choice of default.
 
-The original full-cube figure (`mean.png`) and [individual runs](plots/mean.csv) predate these optimizations. Their `mean` rows correspond to today’s `mean-staged`. The [experiment notes](../xrif/agents/plans/2026-12/2026-12-27-mean-prediction.md) cover residual entropy, the cost of computing and storing the mean, and the crossover on short sequences.
+The original full-cube figure (`mean.png`) and [individual runs](plots/mean.csv) predate these optimizations. Their `mean` rows correspond to today’s `mean-staged`. The [experiment notes](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-27-mean-prediction.md) cover residual entropy, the cost of computing and storing the mean, and the crossover on short sequences.
 
 ```sh
 runner=build-bench/xrif_benchmark
@@ -217,7 +217,7 @@ For 2–100 images the reference uses the whole cube. One image uses PIXELL. Lik
 
 Use `--codec zlib-adaptive` to enable `xrif_set_zlib_adaptive(handle, 1)`. The default `--codec zlib` case keeps ordinary compression. Both use level 6 and the RLE strategy. The CSV codec name distinguishes the two requests. They use the same zlib header identifier and decoder.
 
-The adaptive encoder samples 256 KiB blocks of the reordered bytes. It stores blocks that look like noise and applies RLE to the rest. With multiple workers, XRIF compresses independent blocks in parallel and assembles a single zlib stream. Reordered inputs smaller than 256 KiB still use the ordinary encoder. See the [implementation and measurements](../xrif/agents/plans/2026-12/2026-12-25-adaptive-zlib.md).
+The adaptive encoder samples 256 KiB blocks of the reordered bytes. It stores blocks that look like noise and applies RLE to the rest. With multiple workers, XRIF compresses independent blocks in parallel and assembles a single zlib stream. Reordered inputs smaller than 256 KiB still use the ordinary encoder. See the [implementation and measurements](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-25-adaptive-zlib.md).
 
 Compare the same PWFS2 range, predictor and worker count in a build with FITS input, zlib and OpenMP enabled.
 
@@ -232,18 +232,18 @@ done
 
 ## Chunked Rice compression
 
-Use `--codec rice` for [XRIF method 150](../xrif/doc/header-format.md#chunked-rice-payload). Both transforms default to `none` for this codec. The encoder predicts adjacent pixels within each 65,536-sample chunk. The payload includes a four-byte length per chunk. The runner times the public XRIF calls with compression on raw, including compaction and the copy back to raw pixels during decode. The CSV reports `xrif-rice-150` as the codec version.
+Use `--codec rice` for [XRIF method 150](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/doc/header-format.md#chunked-rice-payload). Both transforms default to `none` for this codec. The encoder predicts adjacent pixels within each 65,536-sample chunk. The payload includes a four-byte length per chunk. The runner times the public XRIF calls with compression on raw, including compaction and the copy back to raw pixels during decode. The CSV reports `xrif-rice-150` as the codec version.
 
 ```sh
 build-bench/xrif_benchmark --input fits --file "$cube" --codec rice --workers 4 --warmup 1 --repeat 6
 build-bench/xrif_benchmark --input fits --file "$cube" --backend rice --warmup 1 --repeat 6
 ```
 
-The second invocation measures the independent single-worker CFITSIO Rice reference. See the [chunk-size comparison](../xrif/agents/plans/2026-12/2026-12-25-chunked-rice.md) and [individual measurements](experiments/rice/chunks.csv).
+The second invocation measures the independent single-worker CFITSIO Rice reference. See the [chunk-size comparison](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-25-chunked-rice.md) and [individual measurements](experiments/rice/chunks.csv).
 
 ## Hybrid BITPACK compression
 
-Use `--codec hybrid --reorder bitpack` with both zlib and Zstd enabled. This opt-in [XRIF method](../xrif/doc/header-format.md#hybrid-bitpack-payload) uses zlib on planes 0 and 4–9, stores planes 1–3 literally and uses Zstd on planes 10–15. A plane that fails to shrink stays literal. For large planes with little padding, Hybrid [samples eight regions](../xrif/agents/plans/2026-12/2026-12-28-hybrid-throughput.md) and skips zlib when all eight look noisy. This can increase payload size slightly.
+Use `--codec hybrid --reorder bitpack` with both zlib and Zstd enabled. This opt-in [XRIF method](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/doc/header-format.md#hybrid-bitpack-payload) uses zlib on planes 0 and 4–9, stores planes 1–3 literally and uses Zstd on planes 10–15. A plane that fails to shrink stays literal. For large planes with little padding, Hybrid [samples eight regions](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-28-hybrid-throughput.md) and skips zlib when all eight look noisy. This can increase payload size slightly.
 
 With multiple workers, OpenMP distributes independent planes for both encoding and decoding. Each zlib or Zstd call uses one worker. The encoder assembles the results in plane order.
 
@@ -252,7 +252,7 @@ build-bench/xrif_benchmark --input fits --file datasets/data/aol0_wfsim.11_20_27
     --codec hybrid --difference pixell --reorder bitpack --workers 4 --warmup 1 --repeat 6
 ```
 
-Payload bytes include the 128-byte directory. The CSV `codec_version` field identifies both libraries. The single-codec level and strategy fields are empty. See the [implementation and measurements](../xrif/agents/plans/2026-12/2026-12-25-hybrid-bitpack.md).
+Payload bytes include the 128-byte directory. The CSV `codec_version` field identifies both libraries. The single-codec level and strategy fields are empty. See the [implementation and measurements](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-25-hybrid-bitpack.md).
 
 ### Hybrid CPU profile
 
@@ -347,7 +347,7 @@ The BITPACK timing comparison (`bitpack_auto.png`) shows median encode and decod
 
 The four **MEAN 100** rows use [sampled mean prediction](#mean-image) with LZ4, Zstd, adaptive zlib (zlib-A) and hybrid. Computing the reference and encoding it with PIXELL count toward encode time. The payload includes the reference. **JPEG XL e1** compresses each original image independently at lossless effort 1 without XRIF prediction or packing.
 
-The [combined CSV](plots/bitpack_auto.csv) includes all six encode and decode samples in nanoseconds and the medians for each of 69 cases. It preserves the [original two-way AUTO baseline](agents/plans/2026-12/2026-12-27-bitpack-comparison.md) alongside the [sampled results](../xrif/agents/plans/2026-12/2026-12-27-native-mean.md). These timings predate the native integration. Fresh sweeps use three-way AUTO, which can select the same predictor as the explicit MEAN rows. To run the current comparison from the repository root, use
+The [combined CSV](plots/bitpack_auto.csv) includes all six encode and decode samples in nanoseconds and the medians for each of 69 cases. It preserves the [original two-way AUTO baseline](agents/plans/2026-12/2026-12-27-bitpack-comparison.md) alongside the [sampled results](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-27-native-mean.md). These timings predate the native integration. Fresh sweeps use three-way AUTO, which can select the same predictor as the explicit MEAN rows. To run the current comparison from the repository root, use
 
 ```sh
 OMP_WAIT_POLICY=PASSIVE python3 scripts/sweep.py --runner build-bench/xrif_benchmark \

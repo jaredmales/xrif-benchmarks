@@ -8,7 +8,7 @@ Keep the current on-disk layout. Splitting the low byte gave no LZ4 or Zstd size
 
 ## Layout and compatibility
 
-The [current implementation](../../../../xrif/src/xrif_reorder_bytepack_renibble.c) maps a difference to twice its magnitude plus a negative sign bit. Code 1 represents −32768. It stores a low-byte plane and two packed nibble planes. The [experimental patch](../../../experiments/renibble/four-planes.patch) changes the pair writer and its inverse. It leaves the fused PREVIOUS and separate reorder loops in place. One worker owns each whole pair.
+The [current implementation](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/src/xrif_reorder_bytepack_renibble.c) maps a difference to twice its magnitude plus a negative sign bit. Code 1 represents −32768. It stores a low-byte plane and two packed nibble planes. The [experimental patch](../../../experiments/renibble/four-planes.patch) changes the pair writer and its inverse. It leaves the fused PREVIOUS and separate reorder loops in place. One worker owns each whole pair.
 
 For consecutive **mapped** codes 0x1234 and 0xABCD, current renibble emits `34 CD 2B 1A` for a two-sample input before padding. The trial emits `4D 3C 2B 1A`. For longer inputs, each column of the latter sequence is a separate plane, in order from bits 0–3 to bits 12–15. The even sample occupies the high half of each byte.
 

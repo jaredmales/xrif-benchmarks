@@ -4,7 +4,7 @@
 
 Camera research, external codecs and figure regeneration evolve separately from library releases. Extract the runner, profiler, comparisons, experiments, automation, archived inputs to figures and associated research plans. Keep the production codecs, APIs, file format, regression tests and coverage with XRIF.
 
-The last combined XRIF snapshot is `b7d90a057e1bc69d368b25f26cf2574920f31a36`. A path-filtered Git export of benchmarks, experiments and research notes retained 32 commits through `1cbf707`. Filtering changes commit IDs. Earlier measurements cite the original XRIF revisions. Historical commands describe their original builds. Use the current [README](../../../README.md) for new runs. Links into XRIF assume adjacent checkouts.
+The last combined XRIF snapshot is `b7d90a057e1bc69d368b25f26cf2574920f31a36`. A path-filtered Git export of benchmarks, experiments and research notes retained 32 commits through `1cbf707`. Filtering changes commit IDs. Earlier measurements cite the original XRIF revisions. Historical commands describe their original builds. Use the current [README](../../../README.md) for new runs. Links to XRIF use the published extraction commit `ad9aebf` to preserve the implementation and format details used here. Verified the target files and section anchors against that snapshot. Only the development build examples assume adjacent checkouts.
 
 ## Design
 

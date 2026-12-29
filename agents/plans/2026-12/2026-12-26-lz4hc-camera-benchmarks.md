@@ -13,7 +13,7 @@ The runner already supports LZ4HC, but the automatic BITPACK figures omit it. Me
 
 ## Measurement protocol
 
-Extend the [December 25 sweep](2026-12-25-benchmark-automation.md#camera-run) with six new cases on December 26. Use the same Release executable, LZ4 1.8.3, single switching handle, i9-12900HK on AC with the performance profile, passive OpenMP waiting, close binding and dynamic teams disabled. Pin one worker to CPU 2 and four workers to CPUs 2, 4, 6 and 8. Each case uses a full INT16 cube, a verified warm-up and six measured round trips. Encode includes automatic prediction. The encoder calls [LZ4_compress_HC](../../../../xrif/src/xrif_compress_lz4hc.c) once per reordered buffer. The decoder uses the ordinary LZ4 path. Worker count affects the XRIF transforms.
+Extend the [December 25 sweep](2026-12-25-benchmark-automation.md#camera-run) with six new cases on December 26. Use the same Release executable, LZ4 1.8.3, single switching handle, i9-12900HK on AC with the performance profile, passive OpenMP waiting, close binding and dynamic teams disabled. Pin one worker to CPU 2 and four workers to CPUs 2, 4, 6 and 8. Each case uses a full INT16 cube, a verified warm-up and six measured round trips. Encode includes automatic prediction. The encoder calls [LZ4_compress_HC](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/src/xrif_compress_lz4hc.c) once per reordered buffer. The decoder uses the ordinary LZ4 path. Worker count affects the XRIF transforms.
 
 The first PWFS1 trial overlapped high system load. The four-worker encode time fell from 591 ms to 348 ms over the trial. Repeat both worker counts after the large cubes and use the complete repeat for PWFS1. Keep all six samples in each reported median.
 

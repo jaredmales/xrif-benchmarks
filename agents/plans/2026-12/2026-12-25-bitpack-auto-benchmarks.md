@@ -4,7 +4,7 @@ The figures and CSVs now show the [new AC sweep with XRIF Rice](2026-12-25-bench
 
 ## Goal
 
-Compare LZ4, Zstd, adaptive zlib and [hybrid](../../../../xrif/agents/plans/2026-12/2026-12-25-hybrid-bitpack.md) on the same full camera cubes. Include the cost of [selecting the predictor](../../../../xrif/agents/plans/2026-12/2026-12-25-pixell-auto.md) on every encode. Keep the earlier fixed-predictor plots available separately. Exclude Blosc2 and all other codecs, controls and reorder methods.
+Compare LZ4, Zstd, adaptive zlib and [hybrid](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-25-hybrid-bitpack.md) on the same full camera cubes. Include the cost of [selecting the predictor](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-25-pixell-auto.md) on every encode. Keep the earlier fixed-predictor plots available separately. Exclude Blosc2 and all other codecs, controls and reorder methods.
 
 ## Method
 
@@ -62,7 +62,7 @@ The [plot script](https://github.com/jaredmales/xrif/blob/b376733/benchmarks/plo
 
 ### Parallel Rice experiment
 
-The standalone C11 prototype compared [optimized Rice](../../../../xrif/src/optimized_ricecomp.c) with four OpenMP workers on the full cubes above. It used GCC 15.2 with `-O3`, the performance profile on AC, CPUs 2, 4, 6 and 8, close binding, passive waiting and no dynamic team sizing. After one warm-up per worker count, six pairs alternated which worker count ran first. The CSV converts the logged wall times from milliseconds to nanoseconds at the original 10 ns precision.
+The standalone C11 prototype compared [optimized Rice](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/src/optimized_ricecomp.c) with four OpenMP workers on the full cubes above. It used GCC 15.2 with `-O3`, the performance profile on AC, CPUs 2, 4, 6 and 8, close binding, passive waiting and no dynamic team sizing. After one warm-up per worker count, six pairs alternated which worker count ran first. The CSV converts the logged wall times from milliseconds to nanoseconds at the original 10 ns precision.
 
 The encoder divides the input at 32-pixel block boundaries. Workers use the preceding pixel to start each fragment. Timed encode includes joining the fragments into a single bitstream and recording three restart points. Each point needs a 64-bit bit offset and a 16-bit preceding pixel. The plotted size counts only the Rice stream. Four-worker decode requires those 30 bytes of information per cube, supplied in memory by the encoder. The timing excludes deriving an index from an existing stream. Scratch buffers were preallocated. This prototype is separate from the benchmark CLI.
 

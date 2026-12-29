@@ -40,7 +40,7 @@ The full 512-image cube started at 14,745,600 bytes. At level −1 the compresse
 
 Including the 272 stop and padding bits inside the coded streams adds 34 byte-equivalents to the overhead estimate, bringing it to 0.0420%. Those bits are already in the file size. The encoded sequence values carry the information needed to reconstruct matches, so they count as data. The estimates do not measure distance from a theoretical compression limit.
 
-The first 56 blocks stored 7,340,032 bytes verbatim. The probe compared those bytes to the start of the reordered buffer. On this little-endian host, [XRIF bytepack](../../../../xrif/src/xrif_reorder_bytepack.c) places the low byte of each differenced sample first. This prefix accounts for **86.93% of the saved file** and covers 99.56% of the low-byte plane. The corresponding prefix shares were 93.71% for aol0 and 91.92% for camsci1. Verbatim data is not overhead. Whether another predictor could compress it better is a separate question.
+The first 56 blocks stored 7,340,032 bytes verbatim. The probe compared those bytes to the start of the reordered buffer. On this little-endian host, [XRIF bytepack](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/src/xrif_reorder_bytepack.c) places the low byte of each differenced sample first. This prefix accounts for **86.93% of the saved file** and covers 99.56% of the low-byte plane. The corresponding prefix shares were 93.71% for aol0 and 91.92% for camsci1. Verbatim data is not overhead. Whether another predictor could compress it better is a separate question.
 
 ### Record size
 

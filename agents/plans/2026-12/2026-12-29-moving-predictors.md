@@ -33,7 +33,7 @@ Count the reference and Hybrid directory, excluding the common XRIF header. Use 
 | PWFS2 | 30,000 | 383,934,012 | 382,579,300 | 382,809,106 | 381,364,481 |
 | Science | 512 | 508,770,264 | 508,571,742 | 508,753,307 | 509,043,182 |
 
-Repeat with the [working Hybrid sampler](../../../../xrif/agents/plans/2026-12/2026-12-28-hybrid-throughput.md). Compare predictors within each build because the sampler can switch entire planes between literal storage and compression.
+Repeat with the [working Hybrid sampler](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-28-hybrid-throughput.md). Compare predictors within each build because the sampler can switch entire planes between literal storage and compression.
 
 | Camera | MEAN-100 | EMA | Moving mean | Moving median |
 | --- | ---: | ---: | ---: | ---: |

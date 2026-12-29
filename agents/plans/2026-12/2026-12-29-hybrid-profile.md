@@ -2,7 +2,7 @@
 
 ## Question and scope
 
-The [initial profile](../../../../xrif/agents/plans/2026-12/2026-12-28-hybrid-throughput.md) attributed about 98% of the original Hybrid plane encoder time to zlib. Determine how much comes from starting independent streams, processing data and assembling the payload. Measure the current sampler and scheduling changes on top of 9b2a154. Keep the ordinary runner, installed libraries, public API and method 140 format unchanged.
+The [initial profile](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-28-hybrid-throughput.md) attributed about 98% of the original Hybrid plane encoder time to zlib. Determine how much comes from starting independent streams, processing data and assembling the payload. Measure the current sampler and scheduling changes on top of 9b2a154. Keep the ordinary runner, installed libraries, public API and method 140 format unchanged.
 
 ## Implementation and reproduction
 

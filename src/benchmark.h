@@ -63,7 +63,7 @@ typedef enum
 typedef struct
 {
     unsigned                 m_window; ///< Experimental fixed spatial predictor, 2 or 9. Zero selects the native path.
-    bench_mean_mode          m_mean;         ///< Effective mean implementation for the checked geometry.
+    bench_mean_mode          m_mean;   ///< Effective mean implementation for the checked geometry.
     uint32_t                 m_mean_limit;   ///< Reference sample limit or window length, zero for the full cube.
     bool                     m_auto;         ///< Select the XRIF predictor on each encode.
     xrif_t                   m_id;           ///< Owned XRIF handle, or XRIF_NULL_HANDLE before creation.

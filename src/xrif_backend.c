@@ -191,7 +191,7 @@ static bool setup( const bench_case *cfg, bench_session *s )
     if( ( s->m_mean == BENCH_MEAN_EMA || s->m_mean == BENCH_MEAN_MOVING || s->m_mean == BENCH_MEDIAN_MOVING ) &&
         frames == 1 && reorder == XRIF_REORDER_BITPACK )
         s->m_mean = BENCH_MEAN_NATIVE;
-    bool     native = s->m_mean == BENCH_MEAN_NATIVE;
+    bool        native = s->m_mean == BENCH_MEAN_NATIVE;
     const char *window = mean && !strncmp( cfg->m_difference, "mean-", 5 ) ? cfg->m_difference + 5 : cfg->m_difference;
     s->m_window        = !strcmp( window, "fixed2" ) ? 2 : !strcmp( window, "fixed9" ) ? 9 : 0;
     if( s->m_window && reorder != XRIF_REORDER_BITPACK )
@@ -321,8 +321,8 @@ static bool setup( const bench_case *cfg, bench_session *s )
 /// Time the complete transform and codec, excluding direction changes and verification.
 static bool measure( bench_session *s, xrif_t id, bool decode, uint64_t *ns )
 {
-    const char  *name  = decode ? "xrif_decode" : ( s->m_auto ? "xrif_encode_auto" : "xrif_encode" );
-    uint64_t     start = bench_now_ns();
+    const char *name  = decode ? "xrif_decode" : ( s->m_auto ? "xrif_encode_auto" : "xrif_encode" );
+    uint64_t    start = bench_now_ns();
     if( !decode && !s->m_mean && s->m_window )
         bench_spatial( id, s->m_window, false );
     xrif_error_t status =

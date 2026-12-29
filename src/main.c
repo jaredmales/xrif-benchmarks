@@ -31,10 +31,10 @@ static void usage( FILE *out )
            "bytepack|renibble|bitpack\n"
            "  XRIF default: mean (100 frames) with bitpack, mean-0 uses all frames\n"
            "  Experiment: --difference fixed2|fixed9 --reorder bitpack\n"
-#if BENCH_DEVELOPMENT
+    #if BENCH_DEVELOPMENT
            "  Experiment: --difference mean-fixed2|mean-fixed9|mean-ema|mean-staged|mean-fused|"
            "mean-tiled|mean-moving|median-moving --reorder bitpack\n"
-#endif
+    #endif
            "  XRIF only: --difference none --reorder none   (Rice or serial control)\n"
            "  --workers 1 --warmup 1 --repeat 5\n"
            "Use --list to check backend, input, codec and OpenMP availability.\n",

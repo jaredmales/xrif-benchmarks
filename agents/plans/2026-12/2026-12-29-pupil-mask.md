@@ -6,7 +6,7 @@ The [PWFS2 BITPACK figure](2026-12-28-bitpack-figure.md) shows pupil structure i
 
 ## Experiment
 
-Use the [full camera cubes](2026-12-28-full-camera-benchmarks.md), the working [Hybrid sampler](2026-12-28-hybrid-throughput.md), zlib 1.3.1 and Zstd 1.5.7. The [driver](../../../experiments/mean/pupil_mask.py) uses the existing single-worker runner for Zstd at the XRIF default level −1 and the [profiler](../../../benchmarks/README.md#hybrid-cpu-profile) for Hybrid. Each stream uses signed 16-bit BITPACK with the same temporal predictor. Keep pixel order within each region and preserve all frame times. In the split case each region has its own PIXELL-differenced reference. Their pixel counts add up to one complete reference. Geometry and ordering can affect reference coding, plane padding and sampler decisions.
+Use the [full camera cubes](2026-12-28-full-camera-benchmarks.md), the working [Hybrid sampler](../../../../xrif/agents/plans/2026-12/2026-12-28-hybrid-throughput.md), zlib 1.3.1 and Zstd 1.5.7. The [driver](../../../experiments/mean/pupil_mask.py) uses the existing single-worker runner for Zstd at the XRIF default level −1 and the [profiler](../../../README.md#hybrid-cpu-profile) for Hybrid. Each stream uses signed 16-bit BITPACK with the same temporal predictor. Keep pixel order within each region and preserve all frame times. In the split case each region has its own PIXELL-differenced reference. Their pixel counts add up to one complete reference. Geometry and ordering can affect reference coding, plane padding and sampler decisions.
 
 Select one mask for the entire cube.
 
@@ -18,13 +18,13 @@ Count the actual compressed regions, including reference, padding and any Hybrid
 
 ## Reproduction
 
-Build `xrif_benchmark` and `xrif_hybrid_profile` with FITS enabled per the [profiling instructions](../../../benchmarks/README.md#hybrid-cpu-profile). Install NumPy, Astropy and Python zstandard. Run from the project root with temporary space for one full cube.
+Build `xrif_benchmark` and `xrif_hybrid_profile` with FITS enabled per the [profiling instructions](../../../README.md#hybrid-cpu-profile). Install NumPy, Astropy and Python zstandard. Run from the project root with temporary space for one full cube.
 
 ```sh
 for prediction in mean-100 mean-ema
 do
-    python3 experiments/mean/pupil_mask.py --bin-dir build-profile/benchmarks \
-        --difference "$prediction" --out "benchmarks/results/pupil-$prediction.csv"
+    python3 experiments/mean/pupil_mask.py --bin-dir build-profile \
+        --difference "$prediction" --out "results/pupil-$prediction.csv"
 done
 ```
 
@@ -62,10 +62,10 @@ Use `--camera science` with the same driver, FITS fingerprint, 100 sample indice
 ```sh
 for prediction in mean-100 mean-ema
 do
-    python3 experiments/mean/pupil_mask.py --bin-dir build-profile/benchmarks --camera science \
-        --difference "$prediction" --out "benchmarks/results/science-$prediction.csv"
-    python3 experiments/mean/pupil_mask.py --bin-dir build-profile/benchmarks --camera science \
-        --difference "$prediction" --outliers --out "benchmarks/results/science-outliers-$prediction.csv"
+    python3 experiments/mean/pupil_mask.py --bin-dir build-profile --camera science \
+        --difference "$prediction" --out "results/science-$prediction.csv"
+    python3 experiments/mean/pupil_mask.py --bin-dir build-profile --camera science \
+        --difference "$prediction" --outliers --out "results/science-outliers-$prediction.csv"
 done
 ```
 

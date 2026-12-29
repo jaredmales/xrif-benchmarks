@@ -19,12 +19,19 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parent
-CAMERAS = {
-    "pwfs1": ("camwfs_20210924221723911938000.fits", 120, 120, 512, "27e36a9049d3447d"),
-    "pwfs2": ("aol0_wfsim.11_20_27.099960459.fits", 120, 120, 30000, "1fc329b160fbbe15"),
-    "science": ("camsci1_20191114183721143816929.fits", 1024, 1024, 512, "ac1af64fe7399434"),
-}
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load_cameras():
+    """Use the same ordered camera inventory for validation, presets and archived plots."""
+    manifest = json.loads((ROOT / "datasets" / "manifest.json").read_text(encoding="utf-8"))
+    if manifest["version"] != 1:
+        raise ValueError("Unsupported camera manifest version")
+    fields = ("file", "width", "height", "frames", "input_fnv1a64")
+    return {name: tuple(camera[key] for key in fields) for name, camera in manifest["cameras"].items()}
+
+
+CAMERAS = load_cameras()
 FIELDS = ("schema_version revision build_type codec_version timing_mode input pattern seed width height "
           "depth frames type byte_order input_fnv1a64 backend codec difference reorder acceleration level "
           "strategy workers_requested workers_observed warmup repeat iteration raw_bytes payload_bytes "
@@ -350,7 +357,7 @@ def main():
     source.add_argument("--suite", default="smoke",
                         choices=("smoke", "rice", "jxl", "mean", "mean-optimization", "auto", "bitpack", "cameras"))
     source.add_argument("--matrix", type=Path, help="JSON inputs and case groups")
-    p.add_argument("--data", type=Path, default=ROOT / "data")
+    p.add_argument("--data", type=Path, default=ROOT / "datasets" / "data")
     p.add_argument("--warmup", type=int, default=1)
     p.add_argument("--repeat", type=int, default=6)
     p.add_argument("--cpus", help="ordered Linux CPU IDs, e.g. 2,4,6,8")

@@ -8,7 +8,7 @@ Keep the current on-disk layout. Splitting the low byte gave no LZ4 or Zstd size
 
 ## Layout and compatibility
 
-The [current implementation](../../../src/xrif_reorder_bytepack_renibble.c) maps a difference to twice its magnitude plus a negative sign bit. Code 1 represents −32768. It stores a low-byte plane and two packed nibble planes. The [experimental patch](../../../experiments/renibble/four-planes.patch) changes the pair writer and its inverse. It leaves the fused PREVIOUS and separate reorder loops in place. One worker owns each whole pair.
+The [current implementation](../../../../xrif/src/xrif_reorder_bytepack_renibble.c) maps a difference to twice its magnitude plus a negative sign bit. Code 1 represents −32768. It stores a low-byte plane and two packed nibble planes. The [experimental patch](../../../experiments/renibble/four-planes.patch) changes the pair writer and its inverse. It leaves the fused PREVIOUS and separate reorder loops in place. One worker owns each whole pair.
 
 For consecutive **mapped** codes 0x1234 and 0xABCD, current renibble emits `34 CD 2B 1A` for a two-sample input before padding. The trial emits `4D 3C 2B 1A`. For longer inputs, each column of the latter sequence is a separate plane, in order from bits 0–3 to bits 12–15. The even sample occupies the high half of each byte.
 
@@ -18,7 +18,7 @@ For consecutive **mapped** codes 0x1234 and 0xABCD, current renibble emits `34 C
 
 ## Full camera cubes
 
-Payload bytes exclude the XRIF header. Current renibble reproduced the corresponding [camera plot](../../../benchmarks/README.md#camera-comparison-plots) byte count. Equal lengths do not imply identical streams.
+Payload bytes exclude the XRIF header. Current renibble reproduced the corresponding [camera plot](../../../README.md#camera-comparison-plots) byte count. Equal lengths do not imply identical streams.
 
 | Cube | LZ4, both layouts | Zstd, both layouts | zlib current | zlib four planes | zlib change |
 |---|---:|---:|---:|---:|---:|
@@ -38,7 +38,7 @@ The lowest packed plane is almost uniform. Averaging the two new low planes give
 
 ## Small-difference control
 
-Generate 120 × 120 × 512 signed 16-bit samples per case. Restart the [noise-v1 generator](../../../benchmarks/synthetic.c) at seed 7919 and take the top b bits of each updated 32-bit state instead of the top 16. Feed the exact same values through FITS to all three transforms. The [range sweep](../../../experiments/renibble/range.csv) includes all payload sizes for b = 2 through 8. Each case had one verified round trip per layout and codec. These are synthetic distributions.
+Generate 120 × 120 × 512 signed 16-bit samples per case. Restart the [noise-v1 generator](../../../src/synthetic.c) at seed 7919 and take the top b bits of each updated 32-bit state instead of the top 16. Feed the exact same values through FITS to all three transforms. The [range sweep](../../../experiments/renibble/range.csv) includes all payload sizes for b = 2 through 8. Each case had one verified round trip per layout and codec. These are synthetic distributions.
 
 | Input values | LZ4 payload change | Zstd payload change | zlib payload change |
 |---|---:|---:|---:|

@@ -1,8 +1,8 @@
 /** \file check.c
  * \brief Cross-check the experimental codec against the vendored Rice stream.
  */
-#include "../../benchmarks/rice_codec.h"
-#include "../../src/optimized_ricecomp.h"
+#include "rice_codec.h"
+#include "optimized_ricecomp.h"
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,7 +41,7 @@ static int threshold( unsigned sum, int selector )
     return check( pixels, 32, selector );
 }
 
-/// Verify the worked example in benchmarks/cfitsio/rice.md independently of the reference encoder.
+/// Verify the worked example in external/cfitsio/rice.md independently of the reference encoder.
 static int example( void )
 {
     short               pixels[]   = { 100, 101, 99, 102 };

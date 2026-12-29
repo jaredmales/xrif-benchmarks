@@ -8,7 +8,7 @@ Keep bitpack as the size baseline. **One-bit planes gave the smallest payload fo
 
 The [four-plane test](2026-12-24-four-plane-renibble.md) and [Rice predictor comparison](2026-12-24-pixelL-renibble-zstd.md#separating-the-predictor-from-the-rice-coding-step) suggested testing intermediate widths. Can byte-oriented codecs exploit the more significant residual bits if we separate the noisy low bits first?
 
-1. Use XRIF at `054e8e3` to read the same full signed 16-bit cubes as the [camera plots](../../../benchmarks/README.md#camera-comparison-plots) through the benchmark FITS loader. Apply PREVIOUS and the existing renibble sign mapping, with one worker per process.
+1. Use XRIF at `054e8e3` to read the same full signed 16-bit cubes as the [camera plots](../../../README.md#camera-comparison-plots) through the benchmark FITS loader. Apply PREVIOUS and the existing renibble sign mapping, with one worker per process.
 2. Sweep k from 1 through 8. Compress all uniform k-bit planes in one call. Separately, store the first k bits verbatim and compress the other 16 − k bits densely. Add a control that aligns the low byte of each quotient and packs the remaining bits in a final plane. See the [layouts and build commands](../../../experiments/kpack/README.md).
 3. Measure bytes with LZ4 1.8.3 acceleration 1 and Zstd 1.5.7 level −1. Include every verbatim byte. Hold the predictor fixed for all experimental cases. Compare with the previously measured stock Rice stream, which predicts from adjacent pixels. Compare sizes only.
 

@@ -1,10 +1,10 @@
 # XRIF follow-up work as of 2026-12-29
 
-The [December 27 list](To-dos_as_of_2026-12-27.md) is complete. Prioritize single-worker RTC encoding. Track payload bytes, decode time and four-worker scaling separately. Keep the [December 28 measurements](2026-12-28-full-camera-benchmarks.md) at `9b2a154` as the baseline.
+The [December 27 list](../../../../xrif/agents/plans/2026-12/To-dos_as_of_2026-12-27.md) is complete. Prioritize single-worker RTC encoding. Track payload bytes, decode time and four-worker scaling separately. Keep the [December 28 measurements](2026-12-28-full-camera-benchmarks.md) at `9b2a154` as the baseline.
 
 ## Prepare while the reduction runs
 
-- [x] **1. Prepare a repeatable Hybrid profile.** See the [profiler and first results](2026-12-29-hybrid-profile.md). The [first profile](2026-12-28-hybrid-throughput.md) attributed about 98% of time *inside the plane encoders* to seven zlib calls. Capture representative BITPACK planes from each camera. Record bytes saved per plane and separate zlib initialization, transfer and teardown. Within transfer, distinguish RLE scanning, Huffman coding, checksums and output work. Profile inflate separately. Account for prediction, packing, sampling, copies and serial compaction in the full pipeline. Keep profiling instrumentation out of published timings.
+- [x] **1. Prepare a repeatable Hybrid profile.** See the [profiler and first results](2026-12-29-hybrid-profile.md). The [first profile](../../../../xrif/agents/plans/2026-12/2026-12-28-hybrid-throughput.md) attributed about 98% of time *inside the plane encoders* to seven zlib calls. Capture representative BITPACK planes from each camera. Record bytes saved per plane and separate zlib initialization, transfer and teardown. Within transfer, distinguish RLE scanning, Huffman coding, checksums and output work. Profile inflate separately. Account for prediction, packing, sampling, copies and serial compaction in the full pipeline. Keep profiling instrumentation out of published timings.
 - [ ] **2. Check the Hybrid sampler against a full compression attempt.** Log literal decisions and actual recoverable bytes by plane, predictor and chunk size. On science the sampler discarded 978,454 bytes of potential savings on the EMA sign plane, reversing the comparison with MEAN-100. Try always attempting plane 0 as a control. Evaluate plane 4 independently. Include short, padded and spatially nonuniform inputs.
 - [ ] **3. Test sign coding on the faint-star data.** Measure sign bias versus residual magnitude, inside and outside the pupils. Try a reversible sign remapping conditioned on magnitude in the benchmark. Count the complete payload and check zero and signed extremes. Use the [BITPACK figure](2026-12-28-bitpack-figure.md) to guide checks of planes 6–8. Keep this experiment separate from sampler changes.
 - [ ] **4. Optimize the [leaky mean](2026-12-28-leaky-mean.md) in the benchmark.** First add runtime AVX2 selection with a portable fallback. Then fuse prediction with BITPACK in both directions. Require byte agreement with the staged 1/100 implementation across worker counts. Test 1/128 separately since it changes the predictor. Retain the 100-image seed so the comparison isolates update weight.
@@ -18,7 +18,7 @@ The [December 27 list](To-dos_as_of_2026-12-27.md) is complete. Prioritize singl
 
 ## Separate follow-up
 
-- [ ] Validate timestamp compression on real MagAO-X recorder records against raw bytes and PREVIOUS. The [10.4% result](2026-12-27-xrif-development.md#timestamp-records) used synthetic jitter. Plan the v1 writer and reader migration with v0 readback.
+- [ ] Validate timestamp compression on real MagAO-X recorder records against raw bytes and PREVIOUS. The [10.4% result](../../../../xrif/agents/plans/2026-12/2026-12-27-xrif-development.md#timestamp-records) used synthetic jitter. Plan the v1 writer and reader migration with v0 readback.
 - [ ] Revisit floating-point transforms after the integer version is complete.
 
 Leave the [moving mean and median](2026-12-29-moving-predictors.md) as benchmark controls. The exact moving mean lost to EMA on all three cubes. The median's PWFS2 gain alone does not justify a production implementation.

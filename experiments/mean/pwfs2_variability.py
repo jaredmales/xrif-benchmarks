@@ -78,7 +78,7 @@ def render(source, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, default=Path("benchmarks/data/aol0_wfsim.11_20_27.099960459.fits"))
-    parser.add_argument("--out", type=Path, default=Path("benchmarks/results/pwfs2-variability.png"))
+    parser.add_argument("--source", type=Path, default=Path("datasets/data/aol0_wfsim.11_20_27.099960459.fits"))
+    parser.add_argument("--out", type=Path, default=Path("results/pwfs2-variability.png"))
     args = parser.parse_args()
     render(args.source, args.out)

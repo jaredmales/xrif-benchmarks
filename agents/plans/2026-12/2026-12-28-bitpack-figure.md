@@ -13,7 +13,7 @@ Show how one 120 × 120 SCExAO PWFS2 image becomes 16 bit planes. Use the same 3
 
 ## Reproduction and checks
 
-Run `python3 experiments/mean/bitpack_figure.py` with Astropy, NumPy and Matplotlib. The [script](../../../experiments/mean/bitpack_figure.py) reads the selected planes from the FITS file and writes `benchmarks/results/pwfs2-bitpack.png` and `benchmarks/results/pwfs2-bitpack.pdf`. Use `--index` to select another zero-based frame.
+Run `python3 experiments/mean/bitpack_figure.py` with Astropy, NumPy and Matplotlib. The [script](../../../experiments/mean/bitpack_figure.py) reads the selected planes from the FITS file and writes `results/pwfs2-bitpack.png` and `results/pwfs2-bitpack.pdf`. Use `--index` to select another zero-based frame.
 
 A temporary C11 reader loaded the entire cube with CFITSIO, configured signed INT16 MEAN-100 and BITPACK, and called xrif_difference and xrif_reorder. The figure matched all 14,400 source pixels, references and residuals. Packing its bits with the first sample in the low bit reproduced all 28,800 bytes in the selected frame's 16 slices. Checked the tile order and 2 × 2 replication, inspected a PDF rendering and verified the four embedded image sizes and matching display extents with pdfimages. No encoder changes or timing runs were needed.
 
@@ -33,7 +33,7 @@ These are bit frequencies, not threshold exceedances. They show spatial variatio
 
 ## Science companion
 
-Run `python3 experiments/mean/bitpack_figure.py --camera science` to produce `benchmarks/results/science-bitpack.pdf` and its PNG preview. The default remains PWFS2. Both cases use the camera filenames and dimensions from the benchmark sweep. Accumulate the reference one image at a time in signed 32-bit sums to avoid copying 100 megapixel images. Add the FITS offset before rounding.
+Run `python3 experiments/mean/bitpack_figure.py --camera science` to produce `results/science-bitpack.pdf` and its PNG preview. The default remains PWFS2. Both cases use the camera filenames and dimensions from the benchmark sweep. Accumulate the reference one image at a time in signed 32-bit sums to avoid copying 100 megapixel images. Add the FITS offset before rounding.
 
 Use the full 1024 × 1024 camSCI1 field at zero-based index 256 (frame 257 of 512). The neighboring MEAN-100 sample indices are 253 and 258. The upper panels share a linear 500–800 count scale and the signed difference uses ±150 counts. This shows structure in the background while saturating the bright PSF core for display. All calculations use the original counts. The PDF embeds each bit once in a 4096 × 4096 indexed image. Each tile preserves the native detector resolution and FITS orientation. The four panels have the same physical dimensions as in the PWFS2 illustration.
 

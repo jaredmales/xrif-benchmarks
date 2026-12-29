@@ -6,18 +6,18 @@ The runner already supports LZ4HC, but the automatic BITPACK figures omit it. Me
 
 ## Implementation
 
-- Add LZ4HC immediately after LZ4 in the [automatic preset](../../../benchmarks/sweep.py). The `auto` and `cameras` suites now contain 39 and 195 cases respectively. The latter includes the same six extra automatic cases. The smoke and Rice suites are unchanged.
-- Let the [converter](../../../benchmarks/plot.py) derive case counts from the expanded presets. Validate each requested setting, input fingerprint, selected predictor, worker count and payload as before. Missing cases should fail rather than produce incomplete plots. To regenerate a 33- or 189-case historical run, use the scripts at `794d2bc`.
+- Add LZ4HC immediately after LZ4 in the [automatic preset](../../../scripts/sweep.py). The `auto` and `cameras` suites now contain 39 and 195 cases respectively. The latter includes the same six extra automatic cases. The smoke and Rice suites are unchanged.
+- Let the [converter](../../../scripts/plot.py) derive case counts from the expanded presets. Validate each requested setting, input fingerprint, selected predictor, worker count and payload as before. Missing cases should fail rather than produce incomplete plots. To regenerate a 33- or 189-case historical run, use the scripts at `794d2bc`.
 - Load all 30 automatic cases by camera, codec and team size. Use separate linear time scales for encode and decode on each camera in the [timing table](https://github.com/jaredmales/xrif/blob/b376733/benchmarks/plots/bitpack_auto.png). The much longer LZ4HC encodes would otherwise obscure the decode bars.
 - Use downward triangles for LZ4HC, filled for one worker and open for four. Keep a common logarithmic time scale across cameras for each of the [encode](https://github.com/jaredmales/xrif/blob/b376733/benchmarks/plots/bitpack_auto_rice_encode.png) and [decode](https://github.com/jaredmales/xrif/blob/b376733/benchmarks/plots/bitpack_auto_rice_decode.png) figures. Expand the upper bound to accommodate the slowest measurement. The original stock star and XRIF Rice diamonds are unchanged.
 
 ## Measurement protocol
 
-Extend the [December 25 sweep](2026-12-25-benchmark-automation.md#camera-run) with six new cases on December 26. Use the same Release executable, LZ4 1.8.3, single switching handle, i9-12900HK on AC with the performance profile, passive OpenMP waiting, close binding and dynamic teams disabled. Pin one worker to CPU 2 and four workers to CPUs 2, 4, 6 and 8. Each case uses a full INT16 cube, a verified warm-up and six measured round trips. Encode includes automatic prediction. The encoder calls [LZ4_compress_HC](../../../src/xrif_compress_lz4hc.c) once per reordered buffer. The decoder uses the ordinary LZ4 path. Worker count affects the XRIF transforms.
+Extend the [December 25 sweep](2026-12-25-benchmark-automation.md#camera-run) with six new cases on December 26. Use the same Release executable, LZ4 1.8.3, single switching handle, i9-12900HK on AC with the performance profile, passive OpenMP waiting, close binding and dynamic teams disabled. Pin one worker to CPU 2 and four workers to CPUs 2, 4, 6 and 8. Each case uses a full INT16 cube, a verified warm-up and six measured round trips. Encode includes automatic prediction. The encoder calls [LZ4_compress_HC](../../../../xrif/src/xrif_compress_lz4hc.c) once per reordered buffer. The decoder uses the ordinary LZ4 path. Worker count affects the XRIF transforms.
 
 The first PWFS1 trial overlapped high system load. The four-worker encode time fell from 591 ms to 348 ms over the trial. Repeat both worker counts after the large cubes and use the complete repeat for PWFS1. Keep all six samples in each reported median.
 
-To rerun all 39 cases together from the repository root, use the [benchmark build and plot prerequisites](../../../benchmarks/README.md#automated-sweeps) and adjust the CPU IDs for the host.
+To rerun all 39 cases together from the repository root, use the [benchmark build and plot prerequisites](../../../README.md#automated-sweeps) and adjust the CPU IDs for the host.
 
 ```sh
 OMP_WAIT_POLICY=PASSIVE python3 benchmarks/sweep.py --runner build-bench/benchmarks/xrif_benchmark \
@@ -27,7 +27,7 @@ python3 benchmarks/plot.py --run benchmarks/results/auto-hc --out benchmarks/res
 
 ## Results
 
-Median milliseconds from the [six individual samples per case](../../../benchmarks/plots/bitpack_auto.csv). The last column is the change in payload bytes relative to ordinary LZ4 on the same cube. Both worker counts gave the same payload size.
+Median milliseconds from the [six individual samples per case](../../../plots/bitpack_auto.csv). The last column is the change in payload bytes relative to ordinary LZ4 on the same cube. Both worker counts gave the same payload size.
 
 | Camera | Predictor | Encode 1 | Encode 4 | Decode 1 | Decode 4 | Payload bytes | vs. LZ4 |
 |---|---|---:|---:|---:|---:|---:|---:|

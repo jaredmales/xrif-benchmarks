@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "benchmarks"))
+sys.path.insert(0, str(HERE.parents[1] / "scripts"))
 import figures as fig
 from sweep import CAMERAS, require
 

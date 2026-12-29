@@ -1,61 +1,76 @@
 # XRIF benchmarks
 
-`xrif_benchmark` runs one case, verifies every round trip and writes one CSV row per measured iteration. It uses the public XRIF shared library. Bundled LZ4 is sufficient. The target is disabled by default and excluded from installation.
+Run verified compression comparisons, test predictors, profile Hybrid and reproduce the [full camera study](agents/plans/2026-12/2026-12-28-full-camera-benchmarks.md). Each measured round trip produces one CSV row. The runner checks every decoded byte. Synthetic inputs work with bundled LZ4 alone.
 
 ## Build and run
 
-From the repository root with a single-configuration generator, run
+Use CMake 3.15 or newer and a C11 compiler. From this repository root, choose one build directory per XRIF version and configuration.
+
+**Installed XRIF** uses `find_package(xrif CONFIG REQUIRED)` and the public shared library. Omit the prefix if XRIF is already on the CMake search path. The package must provide the current handle API, MEAN and Paeth.
 
 ```sh
-cmake -S . -B build-bench -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DXRIF_BUILD_BENCHMARKS=ON
-cmake --build build-bench --target xrif_benchmark
-build-bench/benchmarks/xrif_benchmark --list
-build-bench/benchmarks/xrif_benchmark
+cmake -S . -B build-bench -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/path/to/xrif/install
+cmake --build build-bench
+(cd build-bench && ctest --output-on-failure)
+build-bench/xrif_benchmark --list
+build-bench/xrif_benchmark
 ```
 
-With CMake 3.12, create and enter `build-bench` first and configure with `cmake ..` and the same `-D` flags. With a multi-configuration generator, pass `--config Release` to the build and use the executable in the corresponding configuration directory.
+**Development** builds a local XRIF checkout without installing it. Use this mode for staged, fused, tiled, EMA, moving mean and median predictors, the fixed-window MEAN references, the mean-optimization sweep and Hybrid profiling. The library's own tests run separately in its repository. To use the examples below with this build, substitute `build-dev` for `build-bench`.
+
+```sh
+cmake -S . -B build-dev -DCMAKE_BUILD_TYPE=Release -DXRIF_SOURCE_DIR=../xrif
+cmake --build build-dev
+(cd build-dev && ctest --output-on-failure)
+build-dev/xrif_benchmark --list
+```
+
+Use `--config Release` and the corresponding configuration directory with multi-configuration generators. The XRIF checkout determines which private kernels are available. Optional codecs in installed mode follow the installed library. Set XRIF codec options at library build time or in development mode.
 
 | CMake option | Default | Purpose |
 |---|---|---|
-| `XRIF_BUILD_BENCHMARKS` | `OFF` | Set to `ON` to build the runner. |
-| `XRIF_BENCHMARK_HYBRID_PROFILE` | `OFF` | Build the separate [Hybrid CPU profiler](#hybrid-cpu-profile) on Linux with zlib and Zstd. |
+| `XRIF_SOURCE_DIR` | empty | Select development mode using this XRIF checkout. |
+| `CMAKE_PREFIX_PATH` | empty | Locate an installed XRIF package and its dependencies. |
+| `XRIF_REVISION` | empty | Supply the hexadecimal XRIF Git revision for an installed library when known. Development mode reads it automatically. |
+| `BUILD_TESTING` | `ON` | Build and register the benchmark checks. |
+| `XRIF_BENCHMARK_HYBRID_PROFILE` | `OFF` | In development mode, build the separate [Hybrid CPU profiler](#hybrid-cpu-profile) on Linux with zlib and Zstd. |
 | `XRIF_PROFILE_ZLIB_ARCHIVE` | empty | Optional path to a matching static `libz.a` for GNU gprof sampling in the profiler on glibc. |
 | `XRIF_ENABLE_XZ` | `AUTO` | Enable the XRIF XZ backend and `--codec xz` when liblzma is found. Use `ON` to require it or `OFF` to skip it. |
 | `XRIF_BENCHMARK_CFITSIO` | `AUTO` | Enable FITS input when CFITSIO is found. Use `ON` to require it or `OFF` to skip discovery. Applies only to benchmarks. |
-| `XRIF_BENCHMARK_RICE` | `ON` | Build the [vendored Rice codec](cfitsio/README.md). Set to `OFF` to omit the CFITSIO Rice reference. XRIF chunked Rice remains available. |
+| `XRIF_BENCHMARK_RICE` | `ON` | Build the [vendored Rice codec](external/cfitsio/README.md). Set to `OFF` to omit the CFITSIO Rice reference. XRIF chunked Rice remains available. |
 | `XRIF_BENCHMARK_JXL` | `AUTO` | Enable lossless JPEG XL when libjxl is detected. Use `ON` to require the encoder and decoder or `OFF` to skip discovery. |
 | `XRIF_BENCHMARK_BLOSC2` | `AUTO` | Enable Blosc2 when its C context API is found. Use `ON` to require it or `OFF` to skip discovery. The comparison requires Zstd support in Blosc2. |
 
-The default case uses the small, uneven cube from the [parallel packing regression](../agents/plans/2026-12/2026-12-23-parallel-packing.md). It checks the pipeline quickly. Use larger inputs to compare throughput. To compare a single worker with four OpenMP workers, keep every other option fixed.
+The default case uses the small, uneven cube from the [parallel packing regression](../xrif/agents/plans/2026-12/2026-12-23-parallel-packing.md). It checks the pipeline quickly. Use larger inputs to compare throughput. To compare a single worker with four OpenMP workers, keep every other option fixed.
 
 ```sh
-build-bench/benchmarks/xrif_benchmark --width 120 --height 120 --frames 512 \
+build-bench/xrif_benchmark --width 120 --height 120 --frames 512 \
     --codec lz4 --difference previous --reorder renibble --workers 1 > serial.csv
-build-bench/benchmarks/xrif_benchmark --width 120 --height 120 --frames 512 \
+build-bench/xrif_benchmark --width 120 --height 120 --frames 512 \
     --codec lz4 --difference previous --reorder renibble --workers 4 > parallel.csv
 ```
 
 For a serial control with transforms disabled, run
 
 ```sh
-build-bench/benchmarks/xrif_benchmark --pattern noise-v1 --difference none --reorder none
+build-bench/xrif_benchmark --pattern noise-v1 --difference none --reorder none
 ```
 
 This control still includes XRIF's public API and buffer copies.
 
 ## Automated sweeps
 
-[Run a matrix](sweep.py) with Python 3.9 or newer and the standard library. Run from the repository root. Each command creates a new output directory. A failed case stops the sweep without publishing partial results.
+[Run a matrix](scripts/sweep.py) with Python 3.9 or newer and the standard library. Run from the repository root. Each command creates a new output directory. A failed case stops the sweep without publishing partial results.
 
 ```sh
-runner=build-bench/benchmarks/xrif_benchmark
-python3 benchmarks/sweep.py --runner "$runner" --out benchmarks/results/smoke
-python3 benchmarks/sweep.py --runner "$runner" --against build-base/benchmarks/xrif_benchmark \
-    --matrix cases.json --out benchmarks/results/paired
-OMP_WAIT_POLICY=PASSIVE python3 benchmarks/sweep.py --runner "$runner" --suite auto \
-    --cpus 2,4,6,8 --require-ac --out benchmarks/results/auto
-python3 benchmarks/plot.py --run benchmarks/results/auto --out benchmarks/results/auto-plots
-python3 benchmarks/plot.py --out benchmarks/results/stored-plots
+runner=build-bench/xrif_benchmark
+python3 scripts/sweep.py --runner "$runner" --out results/smoke
+python3 scripts/sweep.py --runner "$runner" --against build-base/xrif_benchmark \
+    --matrix cases.json --out results/paired
+OMP_WAIT_POLICY=PASSIVE python3 scripts/sweep.py --runner "$runner" --suite auto \
+    --cpus 2,4,6,8 --require-ac --out results/auto
+python3 scripts/plot.py --run results/auto --out results/auto-plots
+python3 scripts/plot.py --out results/stored-plots
 ```
 
 | Suite | Cases per build | Inputs and methods |
@@ -69,7 +84,7 @@ python3 benchmarks/plot.py --out benchmarks/results/stored-plots
 | `bitpack` | 69 | Auto suite plus BITPACK with the 100-frame sampled mean for LZ4, Zstd, adaptive zlib and hybrid, and lossless JPEG XL effort 1. Requires libjxl. |
 | `cameras` | 195 | Auto suite plus PREVIOUS and PIXELL with three packing methods, LZ4, Zstd, zlib and adaptive zlib at both worker counts, and four shared serial controls per cube. |
 
-Camera suites use the [three local files](../agents/plans/2026-12/2026-12-25-bitpack-auto-benchmarks.md#method) in `benchmarks/data`. Use `--data DIR` to change the directory. They require CFITSIO and OpenMP. Both mean suites require Zstd. The optimization suite requires a little-endian host and two XRIF handle slots. The other camera suites require CFITSIO Rice. The auto, bitpack and cameras suites also require zlib and Zstd. Check availability with `"$runner" --list`. No suite downloads data.
+Camera suites use the [three local files](datasets/README.md) in `datasets/data`. Use `--data DIR` to change the directory. They require CFITSIO and OpenMP. Both mean suites require Zstd. The optimization suite requires a little-endian host and two XRIF handle slots. The other camera suites require CFITSIO Rice. The auto, bitpack and cameras suites also require zlib and Zstd. Check availability with `"$runner" --list`. No suite downloads data.
 
 For a custom matrix, save a file such as `cases.json`. Each input runs every case group. Within a group, the script takes every combination of values. Unspecified fields follow the runner defaults. Input fields use the CLI option names without leading dashes. A `file` selects FITS, with paths relative to the current directory. Specify comparison backends in their own groups with just `backend` and optionally `workers`. CFITSIO Rice and Blosc2 require one worker. JPEG XL supports multiple workers across independent planes.
 
@@ -103,21 +118,31 @@ The script checks settings, input identity, effective worker counts, iteration n
 | `comparison.csv` | With `--against`, candidate median time divided by baseline median time and percentage change in bytes relative to baseline. |
 | `run.json` | Matrix, commands, timestamps, platform, CPU, affinity, power, OpenMP environment, capabilities and binary hashes. Includes Linux shared library paths and hashes when available through `ldd`, plus compiler and CMake metadata when available beside the binary. Configure with `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON` for exact compilation commands on supported generators. |
 
-[Render figures](plot.py) with Matplotlib and the non-interactive Agg backend. The renderer writes PNG and PDF files to a new directory. Only the source CSVs and plotting code are tracked. Without `--run`, the script uses the checked-in CSVs. With `--run`, it accepts the complete little-endian camera presets at one warm-up and six repeats, checks the raw samples and recomputes medians. Use `--build baseline` for the other build of a pair. The rice suite produces only `rice.csv`. The mean suite generates `mean.csv` and a timing and size comparison. The mean-optimization suite adds `mean_optimization.csv` and a relative timing figure. The jxl suite produces a separate comparison CSV and figure with its own Rice timings. The auto suite adds three figures. The bitpack suite expands those figures with sampled MEAN and JPEG XL and keeps its Rice controls in the same CSV. The cameras suite also generates the six fixed-predictor and two adaptive zlib figures. The separate plane experiment is available only from the checked-in data.
+[Render figures](scripts/plot.py) with Matplotlib and the non-interactive Agg backend. The renderer writes PNG and PDF files to a new directory. Only the source CSVs and plotting code are tracked. Without `--run`, the script uses the checked-in CSVs. With `--run`, it accepts the complete little-endian camera presets at one warm-up and six repeats, checks the raw samples and recomputes medians. Use `--build baseline` for the other build of a pair. The rice suite produces only `rice.csv`. The mean suite generates `mean.csv` and a timing and size comparison. The mean-optimization suite adds `mean_optimization.csv` and a relative timing figure. The jxl suite produces a separate comparison CSV and figure with its own Rice timings. The auto suite adds three figures. The bitpack suite expands those figures with sampled MEAN and JPEG XL and keeps its Rice controls in the same CSV. The cameras suite also generates the six fixed-predictor and two adaptive zlib figures. The separate plane experiment is available only from the checked-in data.
+
+### Reproduce the December 28 report
+
+Use Python with Matplotlib and Poppler's `pdfunite`. The archived measurements suffice for all seven pages, including the separate QT26 process timings. Choose a fresh output directory.
+
+```sh
+out=results/reproduced
+mkdir -p "$out"
+python3 experiments/2026-12-28-full/camera_figures.py --out "$out/plots" --pdf "$out/full-camera-results.pdf"
+```
 
 ## Camera inputs
 
 Check that `--list` shows `inputs=synthetic,fits`. Supply a local FITS path explicitly. For example, to run the full pwfs1 cube and then just frames 32 through 95, use
 
 ```sh
-cube=benchmarks/data/camwfs_20210924221723911938000.fits
-build-bench/benchmarks/xrif_benchmark --input fits --file "$cube" --codec lz4 --reorder bytepack
-build-bench/benchmarks/xrif_benchmark --input fits --file "$cube" --first-frame 32 --frames 64
+cube=datasets/data/camwfs_20210924221723911938000.fits
+build-bench/xrif_benchmark --input fits --file "$cube" --codec lz4 --reorder bytepack
+build-bench/xrif_benchmark --input fits --file "$cube" --first-frame 32 --frames 64
 ```
 
 The primary image must have three axes (width, height, frames), `BITPIX=16`, `BSCALE=1` and `BZERO=0` or `32768`. Missing scaling keywords use the FITS defaults of 1 and 0 respectively. XRIF depth is one. The runner reads physical values in file order and rejects undefined pixels or values outside −32768 through 32767 in the selection. Omit `--frames` to read from the first selected frame to the end. A range extending past the last frame fails. Generator options apply only to synthetic inputs.
 
-The [original camera cases](../agents/plans/2026-12/2026-12-23-benchmark-framework.md) use the full local cubes. The files are not distributed with XRIF. Run one combination per invocation. For each codec on pwfs1 and pwfs2, the control uses `--difference none --reorder none --workers 1`. Packed cases use `--difference previous`.
+The [original camera cases](agents/plans/2026-12/2026-12-23-benchmark-framework.md) use the full local cubes. The files are not distributed with XRIF. Run one combination per invocation. For each codec on pwfs1 and pwfs2, the control uses `--difference none --reorder none --workers 1`. Packed cases use `--difference previous`.
 
 | Cube | XRIF codecs | Packed cases | Total including controls |
 |---|---|---|---|
@@ -127,13 +152,13 @@ The [original camera cases](../agents/plans/2026-12/2026-12-23-benchmark-framewo
 
 ## Choosing a predictor
 
-Use the same input, codec, reorder method and worker count when comparing spatial and temporal prediction. For example, to reproduce the [predictor comparison](../agents/plans/2026-12/2026-12-25-pixell-auto.md) on PWFS2 with Zstd enabled, run
+Use the same input, codec, reorder method and worker count when comparing spatial and temporal prediction. For example, to reproduce the [predictor comparison](../xrif/agents/plans/2026-12/2026-12-25-pixell-auto.md) on PWFS2 with Zstd enabled, run
 
 ```sh
-cube=benchmarks/data/aol0_wfsim.11_20_27.099960459.fits
+cube=datasets/data/aol0_wfsim.11_20_27.099960459.fits
 for method in previous pixell auto
 do
-    build-bench/benchmarks/xrif_benchmark --input fits --file "$cube" --codec zstd \
+    build-bench/xrif_benchmark --input fits --file "$cube" --codec zstd \
         --difference "$method" --reorder bitpack --workers 1 --warmup 1 --repeat 3 > "pwfs2-$method.csv"
 done
 ```
@@ -142,7 +167,7 @@ done
 
 <a id="experimental-mean-image"></a>
 
-Use `--difference paeth` for two-dimensional Paeth prediction or `--difference mean-paeth` to apply it only to the MEAN-100 reference. Both use the [integer Paeth rule](../doc/header-format.md#paeth-prediction). Specify `--reorder bitpack` for direct comparisons with PIXELL and MEAN.
+Use `--difference paeth` for two-dimensional Paeth prediction or `--difference mean-paeth` to apply it only to the MEAN-100 reference. Both use the [integer Paeth rule](../xrif/doc/header-format.md#paeth-prediction). Specify `--reorder bitpack` for direct comparisons with PIXELL and MEAN.
 
 ### Mean image
 
@@ -150,7 +175,7 @@ The runner and sweep default to `--difference mean`, the native XRIF predictor w
 
 Each sampled index is the center of an equal time interval over the selected range. XRIF computes the mean per pixel and depth plane, rounding ties away from zero. It encodes every frame relative to this image modulo 65536, appends the PIXELL-differenced reference and compresses the sequence as one stream. Sampling, prediction, reference storage, packing and compression are included in the measurements. The decoded reference suffices for exact reconstruction. The original dimensions and byte count exclude the extra frame. Native MEAN needs one handle in single mode or two in persistent mode.
 
-See the [sampling experiment](../agents/plans/2026-12/2026-12-27-sampled-mean.md), [individual timings](../experiments/mean/sampled.csv) and [native implementation and crossover results](../agents/plans/2026-12/2026-12-27-native-mean.md).
+See the [sampling experiment](../xrif/agents/plans/2026-12/2026-12-27-sampled-mean.md), [individual timings](experiments/mean/sampled.csv) and [native implementation and crossover results](../xrif/agents/plans/2026-12/2026-12-27-native-mean.md).
 
 The runner exposes four implementations of the full mean predictor. The comparison uses BITPACK for all four. The implementation comparison (`mean_interleaved.png`) shows elapsed time relative to the original staged implementation at matching worker counts. The [measurements](plots/mean_interleaved.csv) include 12 interleaved rounds per case on the frame ranges shown.
 
@@ -163,22 +188,22 @@ The runner exposes four implementations of the full mean predictor. The comparis
 
 The last three implementations share the fused decoder. It unpacks the final reference first, reverses PIXELL and reconstructs the original frames independently. The two optimized mean calculations use 4,096-pixel tiles of signed 32-bit sums through 65,536 frames, widening before rounding. Longer sequences use 2,048-pixel tiles of signed 64-bit sums. Scalar accumulation is available without AVX2.
 
-The fast paths require little-endian frames with a multiple of eight samples across all depth planes so each frame starts on a byte boundary in every bit plane. On other inputs native MEAN separates differencing from reordering. The three experimental controls require an extra handle for the reference. Explicit `mean-fused` and `mean-tiled` requests fail on those inputs. Use `--suite mean-optimization` in place of `--suite mean` below to generate both comparisons on full cubes with six consecutive measurements per case. The separate interleaved figure is available from the archive. See the [optimization notes](../agents/plans/2026-12/2026-12-27-mean-bitpack-optimization.md) for the timing boundaries and choice of default.
+The fast paths require little-endian frames with a multiple of eight samples across all depth planes so each frame starts on a byte boundary in every bit plane. On other inputs native MEAN separates differencing from reordering. The three experimental controls require an extra handle for the reference. Explicit `mean-fused` and `mean-tiled` requests fail on those inputs. Use `--suite mean-optimization` in place of `--suite mean` below to generate both comparisons on full cubes with six consecutive measurements per case. The separate interleaved figure is available from the archive. See the [optimization notes](../xrif/agents/plans/2026-12/2026-12-27-mean-bitpack-optimization.md) for the timing boundaries and choice of default.
 
-The original full-cube figure (`mean.png`) and [individual runs](plots/mean.csv) predate these optimizations. Their `mean` rows correspond to today’s `mean-staged`. The [experiment notes](../agents/plans/2026-12/2026-12-27-mean-prediction.md) cover residual entropy, the cost of computing and storing the mean, and the crossover on short sequences.
+The original full-cube figure (`mean.png`) and [individual runs](plots/mean.csv) predate these optimizations. Their `mean` rows correspond to today’s `mean-staged`. The [experiment notes](../xrif/agents/plans/2026-12/2026-12-27-mean-prediction.md) cover residual entropy, the cost of computing and storing the mean, and the crossover on short sequences.
 
 ```sh
-runner=build-bench/benchmarks/xrif_benchmark
+runner=build-bench/xrif_benchmark
 "$runner" --difference mean --codec lz4 --width 120 --height 120 --frames 512 --workers 4
 "$runner" --difference mean-0 --codec lz4 --width 120 --height 120 --frames 512 --workers 4
-OMP_WAIT_POLICY=PASSIVE python3 benchmarks/sweep.py --runner "$runner" --suite mean \
-    --cpus 2,4,6,8 --require-ac --out benchmarks/results/mean
-python3 benchmarks/plot.py --run benchmarks/results/mean --out benchmarks/results/mean-plots
+OMP_WAIT_POLICY=PASSIVE python3 scripts/sweep.py --runner "$runner" --suite mean \
+    --cpus 2,4,6,8 --require-ac --out results/mean
+python3 scripts/plot.py --run results/mean --out results/mean-plots
 ```
 
 ### Exponential moving average
 
-Use `--difference mean-ema --reorder bitpack` to test a [leaky mean](../agents/plans/2026-12/2026-12-28-leaky-mean.md) on signed 16-bit cubes. This benchmark-only predictor stores one PIXELL-differenced reference. It averages the first 100 frames and predicts them with that fixed seed. Starting with frame 101, it predicts each image from the current state, then moves the state 1% toward the observed image. The decoder uses the reconstructed image for the same update. The state keeps 15 fractional bits. A cube of 2–100 frames uses the full mean. One image uses PIXELL.
+Use `--difference mean-ema --reorder bitpack` to test a [leaky mean](agents/plans/2026-12/2026-12-28-leaky-mean.md) on signed 16-bit cubes. This benchmark-only predictor stores one PIXELL-differenced reference. It averages the first 100 frames and predicts them with that fixed seed. Starting with frame 101, it predicts each image from the current state, then moves the state 1% toward the observed image. The decoder uses the reconstructed image for the same update. The state keeps 15 fractional bits. A cube of 2–100 frames uses the full mean. One image uses PIXELL.
 
 Each worker processes a spatial tile in time order. Measured times include the separate prediction pass. The experiment needs an extra XRIF handle for the reference and the benchmark inverse to recover the pixels. It leaves the library and AUTO selection unchanged.
 
@@ -186,59 +211,59 @@ Each worker processes a spatial tile in time order. Measured times include the s
 
 Use `--difference mean-moving` or `--difference median-moving` with `--reorder bitpack` to test a 100-frame trailing window on signed 16-bit cubes. Both store one PIXELL-differenced reference computed from the first 100 images and use it to predict those images. From frame 101 onward, the predictor uses exactly the preceding 100 images. The median averages the two central samples for even counts. Both predictors round ties away from zero.
 
-For 2–100 images the reference uses the whole cube. One image uses PIXELL. Like `mean-ema`, these benchmark controls include the prediction pass in the timings and require the benchmark inverse. See the [camera comparison and validation](../agents/plans/2026-12/2026-12-29-moving-predictors.md).
+For 2–100 images the reference uses the whole cube. One image uses PIXELL. Like `mean-ema`, these benchmark controls include the prediction pass in the timings and require the benchmark inverse. See the [camera comparison and validation](agents/plans/2026-12/2026-12-29-moving-predictors.md).
 
 ## Adaptive zlib compression
 
 Use `--codec zlib-adaptive` to enable `xrif_set_zlib_adaptive(handle, 1)`. The default `--codec zlib` case keeps ordinary compression. Both use level 6 and the RLE strategy. The CSV codec name distinguishes the two requests. They use the same zlib header identifier and decoder.
 
-The adaptive encoder samples 256 KiB blocks of the reordered bytes. It stores blocks that look like noise and applies RLE to the rest. With multiple workers, XRIF compresses independent blocks in parallel and assembles a single zlib stream. Reordered inputs smaller than 256 KiB still use the ordinary encoder. See the [implementation and measurements](../agents/plans/2026-12/2026-12-25-adaptive-zlib.md).
+The adaptive encoder samples 256 KiB blocks of the reordered bytes. It stores blocks that look like noise and applies RLE to the rest. With multiple workers, XRIF compresses independent blocks in parallel and assembles a single zlib stream. Reordered inputs smaller than 256 KiB still use the ordinary encoder. See the [implementation and measurements](../xrif/agents/plans/2026-12/2026-12-25-adaptive-zlib.md).
 
 Compare the same PWFS2 range, predictor and worker count in a build with FITS input, zlib and OpenMP enabled.
 
 ```sh
-cube=benchmarks/data/aol0_wfsim.11_20_27.099960459.fits
+cube=datasets/data/aol0_wfsim.11_20_27.099960459.fits
 for codec in zlib zlib-adaptive
 do
-    build-bench/benchmarks/xrif_benchmark --input fits --file "$cube" --first-frame 1024 --frames 1024 \
+    build-bench/xrif_benchmark --input fits --file "$cube" --first-frame 1024 --frames 1024 \
         --codec "$codec" --difference pixell --reorder bitpack --workers 4 --warmup 1 --repeat 3 > "pwfs2-$codec.csv"
 done
 ```
 
 ## Chunked Rice compression
 
-Use `--codec rice` for [XRIF method 150](../doc/header-format.md#chunked-rice-payload). Both transforms default to `none` for this codec. The encoder predicts adjacent pixels within each 65,536-sample chunk. The payload includes a four-byte length per chunk. The runner times the public XRIF calls with compression on raw, including compaction and the copy back to raw pixels during decode. The CSV reports `xrif-rice-150` as the codec version.
+Use `--codec rice` for [XRIF method 150](../xrif/doc/header-format.md#chunked-rice-payload). Both transforms default to `none` for this codec. The encoder predicts adjacent pixels within each 65,536-sample chunk. The payload includes a four-byte length per chunk. The runner times the public XRIF calls with compression on raw, including compaction and the copy back to raw pixels during decode. The CSV reports `xrif-rice-150` as the codec version.
 
 ```sh
-build-bench/benchmarks/xrif_benchmark --input fits --file "$cube" --codec rice --workers 4 --warmup 1 --repeat 6
-build-bench/benchmarks/xrif_benchmark --input fits --file "$cube" --backend rice --warmup 1 --repeat 6
+build-bench/xrif_benchmark --input fits --file "$cube" --codec rice --workers 4 --warmup 1 --repeat 6
+build-bench/xrif_benchmark --input fits --file "$cube" --backend rice --warmup 1 --repeat 6
 ```
 
-The second invocation measures the independent single-worker CFITSIO Rice reference. See the [chunk-size comparison](../agents/plans/2026-12/2026-12-25-chunked-rice.md) and [individual measurements](../experiments/rice/chunks.csv).
+The second invocation measures the independent single-worker CFITSIO Rice reference. See the [chunk-size comparison](../xrif/agents/plans/2026-12/2026-12-25-chunked-rice.md) and [individual measurements](experiments/rice/chunks.csv).
 
 ## Hybrid BITPACK compression
 
-Use `--codec hybrid --reorder bitpack` with both zlib and Zstd enabled. This opt-in [XRIF method](../doc/header-format.md#hybrid-bitpack-payload) uses zlib on planes 0 and 4–9, stores planes 1–3 literally and uses Zstd on planes 10–15. A plane that fails to shrink stays literal. For large planes with little padding, Hybrid [samples eight regions](../agents/plans/2026-12/2026-12-28-hybrid-throughput.md) and skips zlib when all eight look noisy. This can increase payload size slightly.
+Use `--codec hybrid --reorder bitpack` with both zlib and Zstd enabled. This opt-in [XRIF method](../xrif/doc/header-format.md#hybrid-bitpack-payload) uses zlib on planes 0 and 4–9, stores planes 1–3 literally and uses Zstd on planes 10–15. A plane that fails to shrink stays literal. For large planes with little padding, Hybrid [samples eight regions](../xrif/agents/plans/2026-12/2026-12-28-hybrid-throughput.md) and skips zlib when all eight look noisy. This can increase payload size slightly.
 
 With multiple workers, OpenMP distributes independent planes for both encoding and decoding. Each zlib or Zstd call uses one worker. The encoder assembles the results in plane order.
 
 ```sh
-build-bench/benchmarks/xrif_benchmark --input fits --file benchmarks/data/aol0_wfsim.11_20_27.099960459.fits \
+build-bench/xrif_benchmark --input fits --file datasets/data/aol0_wfsim.11_20_27.099960459.fits \
     --codec hybrid --difference pixell --reorder bitpack --workers 4 --warmup 1 --repeat 6
 ```
 
-Payload bytes include the 128-byte directory. The CSV `codec_version` field identifies both libraries. The single-codec level and strategy fields are empty. See the [implementation and measurements](../agents/plans/2026-12/2026-12-25-hybrid-bitpack.md).
+Payload bytes include the 128-byte directory. The CSV `codec_version` field identifies both libraries. The single-codec level and strategy fields are empty. See the [implementation and measurements](../xrif/agents/plans/2026-12/2026-12-25-hybrid-bitpack.md).
 
 ### Hybrid CPU profile
 
 Use this single-worker diagnostic to locate expensive planes. The normal runner and installed libraries have no profiling hooks at runtime. Keep using `xrif_benchmark` for elapsed-time comparisons.
 
 ```sh
-cmake -S . -B build-profile -DCMAKE_BUILD_TYPE=Release -DXRIF_BUILD_BENCHMARKS=ON \
+cmake -S . -B build-profile -DCMAKE_BUILD_TYPE=Release -DXRIF_SOURCE_DIR=../xrif \
     -DXRIF_BENCHMARK_HYBRID_PROFILE=ON -DXRIF_BENCHMARK_CFITSIO=ON
 cmake --build build-profile --target xrif_hybrid_profile
-profile=$PWD/build-profile/benchmarks/xrif_hybrid_profile
-cube=$PWD/benchmarks/data/aol0_wfsim.11_20_27.099960459.fits
+profile=$PWD/build-profile/xrif_hybrid_profile
+cube=$PWD/datasets/data/aol0_wfsim.11_20_27.099960459.fits
 out=$(mktemp -d)
 "$profile" --input fits --file "$cube" --difference mean-100 --warmup 1 --repeat 3 > "$out/planes.csv"
 ```
@@ -262,16 +287,16 @@ do
 done
 ```
 
-The sampling window covers the selected Hybrid direction, including warm-ups. The flat profile sees code linked into the executable. Shared-library work such as libc copies and dynamic Zstd calls can be absent. Use the CSV for whole-pipeline fractions. See the [profile results and limitations](../agents/plans/2026-12/2026-12-29-hybrid-profile.md).
+The sampling window covers the selected Hybrid direction, including warm-ups. The flat profile sees code linked into the executable. Shared-library work such as libc copies and dynamic Zstd calls can be absent. Use the CSV for whole-pipeline fractions. See the [profile results and limitations](agents/plans/2026-12/2026-12-29-hybrid-profile.md).
 
 ## Lossless JPEG XL
 
 Use `--backend jxl` to measure **JPEG XL lossless effort 1** with the [libjxl C encoder](https://libjxl.readthedocs.io/en/latest/api_encoder.html) and [decoder](https://libjxl.readthedocs.io/en/latest/api_decoder.html). This is a standalone comparison. It does not add a compression method to the XRIF file format. Install the libjxl development headers and library before configuring. For example, from the repository root, run
 
 ```sh
-cmake -S . -B build-jxl -DCMAKE_BUILD_TYPE=Release -DXRIF_BUILD_BENCHMARKS=ON -DXRIF_BENCHMARK_JXL=ON
+cmake -S . -B build-jxl -DCMAKE_BUILD_TYPE=Release -DXRIF_SOURCE_DIR=../xrif -DXRIF_BENCHMARK_JXL=ON
 cmake --build build-jxl --target xrif_benchmark
-runner=build-jxl/benchmarks/xrif_benchmark
+runner=build-jxl/xrif_benchmark
 "$runner" --list
 "$runner" --backend jxl --width 120 --height 120 --frames 512 --pattern noise-v1 --repeat 6
 ```
@@ -282,14 +307,14 @@ Workers process different planes. Each owns a serial libjxl encoder and decoder.
 
 ### JPEG XL camera comparison
 
-The figure (`jxl.png`) and [measurements](plots/jxl.csv) include JPEG XL e1, XRIF Rice and XRIF LZ4 with automatic BITPACK at one and four workers. The star is single-worker CFITSIO Rice. The horizontal axes show median **elapsed time divided by the matching CFITSIO Rice median** for that camera and operation. Smaller payloads appear lower. The table gives throughput in raw MiB/s. See the [measurement notes](../agents/plans/2026-12/2026-12-27-jpeg-xl-benchmarks.md) for the comparison and limitations.
+The figure (`jxl.png`) and [measurements](plots/jxl.csv) include JPEG XL e1, XRIF Rice and XRIF LZ4 with automatic BITPACK at one and four workers. The star is single-worker CFITSIO Rice. The horizontal axes show median **elapsed time divided by the matching CFITSIO Rice median** for that camera and operation. Smaller payloads appear lower. The table gives throughput in raw MiB/s. See the [measurement notes](agents/plans/2026-12/2026-12-27-jpeg-xl-benchmarks.md) for the comparison and limitations.
 
 With FITS input, the vendored CFITSIO Rice codec, OpenMP and the three local camera cubes available, run the following commands. Choose CPU IDs appropriate for your host. Omit the Linux affinity and mains checks on hosts without those facilities.
 
 ```sh
-OMP_WAIT_POLICY=PASSIVE python3 benchmarks/sweep.py --suite jxl --runner "$runner" \
-    --cpus 2,4,6,8 --require-ac --out benchmarks/results/jxl
-python3 benchmarks/plot.py --run benchmarks/results/jxl --out benchmarks/results/jxl-plots
+OMP_WAIT_POLICY=PASSIVE python3 scripts/sweep.py --suite jxl --runner "$runner" \
+    --cpus 2,4,6,8 --require-ac --out results/jxl
+python3 scripts/plot.py --run results/jxl --out results/jxl-plots
 ```
 
 ## Rice and Blosc2 comparisons
@@ -297,9 +322,9 @@ python3 benchmarks/plot.py --run benchmarks/results/jxl --out benchmarks/results
 Run the two historical pwfs1 comparisons with the same cube and frame range as XRIF. Check `backends` in `--list` for availability. Both comparisons also accept synthetic inputs without CFITSIO. Blosc2 uses its own Zstd support independently of XRIF's codec selection.
 
 ```sh
-cube=benchmarks/data/camwfs_20210924221723911938000.fits
-build-bench/benchmarks/xrif_benchmark --backend rice --input fits --file "$cube"
-build-bench/benchmarks/xrif_benchmark --backend blosc2 --input fits --file "$cube"
+cube=datasets/data/camwfs_20210924221723911938000.fits
+build-bench/xrif_benchmark --backend rice --input fits --file "$cube"
+build-bench/xrif_benchmark --backend blosc2 --input fits --file "$cube"
 ```
 
 Both comparisons use one worker and fixed settings. Omit `--codec`, `--difference`, `--reorder` and `--handles`. A disabled backend or an incompatible option fails the case.
@@ -322,12 +347,12 @@ The BITPACK timing comparison (`bitpack_auto.png`) shows median encode and decod
 
 The four **MEAN 100** rows use [sampled mean prediction](#mean-image) with LZ4, Zstd, adaptive zlib (zlib-A) and hybrid. Computing the reference and encoding it with PIXELL count toward encode time. The payload includes the reference. **JPEG XL e1** compresses each original image independently at lossless effort 1 without XRIF prediction or packing.
 
-The [combined CSV](plots/bitpack_auto.csv) includes all six encode and decode samples in nanoseconds and the medians for each of 69 cases. It preserves the [original two-way AUTO baseline](../agents/plans/2026-12/2026-12-27-bitpack-comparison.md) alongside the [sampled results](../agents/plans/2026-12/2026-12-27-native-mean.md). These timings predate the native integration. Fresh sweeps use three-way AUTO, which can select the same predictor as the explicit MEAN rows. To run the current comparison from the repository root, use
+The [combined CSV](plots/bitpack_auto.csv) includes all six encode and decode samples in nanoseconds and the medians for each of 69 cases. It preserves the [original two-way AUTO baseline](agents/plans/2026-12/2026-12-27-bitpack-comparison.md) alongside the [sampled results](../xrif/agents/plans/2026-12/2026-12-27-native-mean.md). These timings predate the native integration. Fresh sweeps use three-way AUTO, which can select the same predictor as the explicit MEAN rows. To run the current comparison from the repository root, use
 
 ```sh
-OMP_WAIT_POLICY=PASSIVE python3 benchmarks/sweep.py --runner build-bench/benchmarks/xrif_benchmark \
-    --suite bitpack --cpus 2,4,6,8 --require-ac --out benchmarks/results/bitpack
-python3 benchmarks/plot.py --run benchmarks/results/bitpack --out benchmarks/results/bitpack-plots
+OMP_WAIT_POLICY=PASSIVE python3 scripts/sweep.py --runner build-bench/xrif_benchmark \
+    --suite bitpack --cpus 2,4,6,8 --require-ac --out results/bitpack
+python3 scripts/plot.py --run results/bitpack --out results/bitpack-plots
 ```
 
 The encode (`bitpack_auto_rice_encode.png`) and decode (`bitpack_auto_rice_decode.png`) plots compare these same cases with CFITSIO Rice and XRIF Rice on each cube. The horizontal axis and worker columns show **relative time**, the case median divided by the single-worker CFITSIO Rice median for that operation. A value of 0.25× means the codec took one quarter of the CFITSIO Rice time. Faster results appear farther left and smaller payloads appear lower. The last column reports the percentage change in bytes from the Rice payload.
@@ -353,16 +378,16 @@ The adaptive zlib summaries compare adaptive and ordinary zlib at matching worke
 
 In the fixed-predictor Rice comparisons, the horizontal axis and the two worker columns give median encode time divided by the CFITSIO Rice median for that cube. A value of 0.1× means the method took one tenth as long as CFITSIO Rice. The vertical axis and Fraction column give payload bytes divided by raw bytes. Lower is better on both axes. Packed XRIF markers are filled for one worker and open for four. Worker pairs share a fraction because their payload sizes agree. The lower panel expands the packed XRIF and Rice cases. Its limits vary by cube.
 
-Each CSV row gives a case, input fingerprint and byte counts, followed by the encode median and six individual encode times, then the decode median and six individual decode times. All times are in nanoseconds. The [adaptive measurements](../agents/plans/2026-12/2026-12-25-adaptive-camera-plots.md) extend the [earlier AC suite](../agents/plans/2026-12/2026-12-25-ac-camera-benchmarks.md). The [PIXELL measurements](../agents/plans/2026-12/2026-12-25-pixell-camera-plots.md) rerun every packed case with `--difference pixell` and reuse the four no-transform controls per cube. Both sets omit Blosc2. These fixed-predictor measurements predate the new Rice sweep. The original automatic BITPACK and Rice measurements were collected together. LZ4HC was measured separately on the same machine.
+Each CSV row gives a case, input fingerprint and byte counts, followed by the encode median and six individual encode times, then the decode median and six individual decode times. All times are in nanoseconds. The [adaptive measurements](agents/plans/2026-12/2026-12-25-adaptive-camera-plots.md) extend the [earlier AC suite](agents/plans/2026-12/2026-12-25-ac-camera-benchmarks.md). The [PIXELL measurements](agents/plans/2026-12/2026-12-25-pixell-camera-plots.md) rerun every packed case with `--difference pixell` and reuse the four no-transform controls per cube. Both sets omit Blosc2. These fixed-predictor measurements predate the new Rice sweep. The original automatic BITPACK and Rice measurements were collected together. LZ4HC was measured separately on the same machine.
 
-The PWFS2 bit-plane comparison (`pwfs2_bitplanes_pixell.png`) shows the size of each PIXELL + BITPACK plane compressed independently with all four codecs. The [CSV](plots/pwfs2_bitplanes_pixell.csv) gives exact byte counts. The [experiment notes](../agents/plans/2026-12/2026-12-25-pwfs2-bitplanes.md) explain padding and the difference from whole-buffer compression.
+The PWFS2 bit-plane comparison (`pwfs2_bitplanes_pixell.png`) shows the size of each PIXELL + BITPACK plane compressed independently with all four codecs. The [CSV](plots/pwfs2_bitplanes_pixell.csv) gives exact byte counts. The [experiment notes](agents/plans/2026-12/2026-12-25-pwfs2-bitplanes.md) explain padding and the difference from whole-buffer compression.
 
 ### Regenerating the figures
 
-Run this command from the repository root with Matplotlib installed. The output directory must be new. The [renderer](figures.py) reads the archived measurements without opening the FITS inputs.
+Run this command from the repository root with Matplotlib installed. The output directory must be new. The [renderer](scripts/figures.py) reads the archived measurements without opening the FITS inputs.
 
 ```sh
-python3 benchmarks/plot.py --out benchmarks/results/figures
+python3 scripts/plot.py --out results/figures
 ```
 
 ## Case options
@@ -403,7 +428,7 @@ Every iteration, including warm-ups, checks the payload length against capacity,
 
 | Fields | Interpretation |
 |---|---|
-| `schema_version`, `revision`, `build_type`, `codec_version`, `timing_mode` | Version 1, Git HEAD at CMake configuration when available, build configuration, codec version and backend timing mode. Reconfigure after switching revisions. The revision does not identify uncommitted edits. |
+| `schema_version`, `revision`, `build_type`, `codec_version`, `timing_mode` | Version 1, XRIF Git revision when known (empty otherwise), build configuration, codec version and backend timing mode. Reconfigure after switching revisions. The runner reports its separate benchmark revision in `--list` and the sweep saves it in `run.json`. Neither revision identifies uncommitted edits. |
 | `input`, `pattern`, `seed`, `width`, `height`, `depth`, `frames`, `type`, `byte_order`, `input_fnv1a64` | The 16-digit hexadecimal FNV-1a fingerprint covers the selected native-order pixel bytes. For `input=fits`, pattern and seed are empty. Keep the command with the results to retain the file path and starting frame. |
 | `backend`, `codec`, `difference`, `reorder`, `acceleration`, `level`, `strategy`, `workers_requested`, `workers_observed` | Effective case settings. Inapplicable values are empty. |
 | `warmup`, `repeat`, `iteration`, `raw_bytes`, `payload_bytes`, `encode_ns`, `decode_ns`, `verified` | One-based measured index, byte counts, elapsed integer nanoseconds and `verified=1`. The header and measured rows are the only output for a successful case. |
@@ -412,7 +437,7 @@ Compute the payload fraction as `payload_bytes / raw_bytes`. Lower is smaller an
 
 ## Verification
 
-Configure with both `XRIF_BUILD_BENCHMARKS=ON` and `BUILD_TESTING=ON`, build all targets, then run `ctest -R '^benchmark_' --output-on-failure` from the build directory. These tests need neither Check nor Subunit. They check CLI failures, deterministic input fingerprints, CSV rows, available codecs, worker handling, deliberate reconstruction failures and cleanup. With CFITSIO enabled, the tests generate small FITS files to check frame ranges, scaling, nulls, overflow and truncated data. When Python 3.9 or newer is available, CTest also checks matrix expansion, statistics, invalid data and paired comparisons. There are no performance thresholds.
+Configure with `BUILD_TESTING=ON`, build all targets, then run `ctest -R '^benchmark_' --output-on-failure` from the build directory. These tests need neither Check nor Subunit. They check CLI failures, deterministic input fingerprints, CSV rows, available codecs, worker handling, deliberate reconstruction failures and cleanup. With CFITSIO enabled, the tests generate small FITS files to check frame ranges, scaling, nulls, overflow and truncated data. When Python 3.9 or newer is available, CTest also checks matrix expansion, statistics, invalid data and paired comparisons. There are no performance thresholds.
 
 ### Fixed spatial experiments
 
@@ -425,11 +450,11 @@ The plots show Astronomy-Compressor as **QT26** with a green circle. The CLI and
 Run one zero-based FITS frame at a time with Astropy and NumPy. Build the [reference compressor](https://github.com/xavifeme00/Astronomy-Compressor) at revision `294d117` with `make CC=gcc` in a separate checkout. The other comparisons require FFmpeg with JPEG-LS and libopenjpeg, and bzip2. Select a subset with repeated `--codec` options.
 
 ```sh
-python3 benchmarks/external.py benchmarks/data/camwfs_20210924221723911938000.fits \
+python3 scripts/external.py datasets/data/camwfs_20210924221723911938000.fits \
     --compressor /path/to/Astronomy-Compressor/bin/compressor \
     --weights experiments/astronomy/pwfs1-weights.txt --frame 0
 ```
 
 These process times include startup, native threading and file I/O. Keep them separate from in-memory CSV v1. Each trial checks every decoded byte. Sizes include the codec container and exclude the shared model. Inputs are physical signed 16-bit samples in FITS row order interpreted as unsigned little-endian words by the codecs. No offset or flip is applied. The camera samples are nonnegative. The upstream compressor uses context model 4 and fixed 10 MiB bitplane buffers. The runner conservatively bounds image size.
 
-The archived weights were trained on PWFS1 frame 1 only. Write that plane as `train-u16le-1x120x120.raw` with `external.read_plane(path, 1)[1]`, put its absolute path on one line in `dataset.txt` and run `bin/trainer dataset.txt 4 0.001 0.001 60 weights.txt`. The [measurements](../experiments/astronomy/planes.csv) use frame 0 and archive the input and model digests.
+The archived weights were trained on PWFS1 frame 1 only. Write that plane as `train-u16le-1x120x120.raw` with `external.read_plane(path, 1)[1]`, put its absolute path on one line in `dataset.txt` and run `bin/trainer dataset.txt 4 0.001 0.001 60 weights.txt`. The [measurements](experiments/astronomy/planes.csv) use frame 0 and archive the input and model digests.

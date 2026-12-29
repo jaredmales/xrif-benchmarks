@@ -1,8 +1,8 @@
 /** \file compare.c
  * \brief Compare the experimental and reference 16-bit Rice codecs in alternating order.
  */
-#include "../../benchmarks/benchmark.h"
-#include "../../src/optimized_ricecomp.h"
+#include "benchmark.h"
+#include "optimized_ricecomp.h"
 #include <stdlib.h>
 #include <string.h>
 

@@ -1,6 +1,6 @@
 # How CFITSIO encodes a 16-bit Rice stream
 
-The XRIF benchmark measures the 16-bit codec in [CFITSIO 4.8.0's ricecomp.c](ricecomp.c). This note describes how to reproduce its bytes. The [benchmark adapter](../comparisons.c) passes the entire selection as one stream of signed 16-bit samples, with **32 samples per block**. Each sample is predicted from the preceding sample in memory. Only the coding parameter changes at a block boundary.
+The XRIF benchmark measures the 16-bit codec in [CFITSIO 4.8.0's ricecomp.c](ricecomp.c). This note describes how to reproduce its bytes. The [benchmark adapter](../../src/comparisons.c) passes the entire selection as one stream of signed 16-bit samples, with **32 samples per block**. Each sample is predicted from the preceding sample in memory. Only the coding parameter changes at a block boundary.
 
 Rice coding gives small differences short codes. A block of smooth background might need only a few bits per pixel. A block crossing a bright feature can spend more bits on each pixel to avoid a long run of zeros for a large difference. Both blocks use the same predictor. Neither needs a histogram or a codebook.
 

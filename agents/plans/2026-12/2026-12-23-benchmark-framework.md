@@ -2,9 +2,9 @@
 
 Original review on 2026-12-23 at `ab96ba0` · Updated 2026-12-25 after the automation and portability follow-up
 
-**Milestones 1 through 3 are implemented.** The [optional C11 runner](../../../benchmarks/README.md) runs one synthetic or FITS case per invocation with XRIF, vendored Rice or optional Blosc2. Synthetic XRIF cases work with bundled LZ4 alone. The [camera comparisons](../../../benchmarks/README.md#camera-comparison-plots) compare stock Rice with XRIF method 150. [Automation and validation](2026-12-25-benchmark-automation.md) cover sweeps, paired builds, plot generation, persistent handles, LZ4HC, FastLZ, portability and both historical size discrepancies.
+**Milestones 1 through 3 are implemented.** The [optional C11 runner](../../../README.md) runs one synthetic or FITS case per invocation with XRIF, vendored Rice or optional Blosc2. Synthetic XRIF cases work with bundled LZ4 alone. The [camera comparisons](../../../README.md#camera-comparison-plots) compare stock Rice with XRIF method 150. [Automation and validation](2026-12-25-benchmark-automation.md) cover sweeps, paired builds, plot generation, persistent handles, LZ4HC, FastLZ, portability and both historical size discrepancies.
 
-**The parallel correctness prerequisite is complete.** The [packing repair](2026-12-23-parallel-packing.md), [combined encoder](2026-12-24-combined-previous-packing.md) and [decoder improvements](2026-12-24-previous-decode.md) are on `dev`. Use this revision as the new reference. The historical failure counts below explain why the runner must compare every decoded byte, including warm-ups.
+**The parallel correctness prerequisite is complete.** The [packing repair](../../../../xrif/agents/plans/2026-12/2026-12-23-parallel-packing.md), [combined encoder](../../../../xrif/agents/plans/2026-12/2026-12-24-combined-previous-packing.md) and [decoder improvements](../../../../xrif/agents/plans/2026-12/2026-12-24-previous-decode.md) are on `dev`. Use this revision as the new reference. The historical failure counts below explain why the runner must compare every decoded byte, including warm-ups.
 
 The runner uses explicit source lists, excludes the legacy programs and reads local camera data only on request. The dictionary experiments under `experiments/zstd-dictionaries/` are tracked separately.
 
@@ -21,7 +21,7 @@ The runner uses explicit source lists, excludes the legacy programs and reads lo
 
 - Default to the synthetic `ramp-v1` smoke case, 17 × 13 × 1 × 3 in width, height, depth and frame order. Generate native INT16 samples as `(173 * i + seed) % 16384` with seed 7919 and zero-based linear index. This reproduces the uneven partitions from the original failure. Use explicit camera-sized cases for throughput comparisons. The ramp is unusually compressible after differencing.
 - Support `none/none` as the XRIF control and `previous` with `bytepack`, `renibble` or `bitpack`. Start with default codec settings, compression on raw and one handle that switches direction. Do not change library defaults. Use one worker for the control. For transformed cases compare one and four workers on the same input and codec settings. Reject unsupported combinations explicitly.
-- Expose `--width`, `--height`, `--depth`, `--frames` and `--seed` for generated data. Keep the [existing packing tests](../../../tests/xrif_test_packed_parallel.c) as the independent layout checks. Benchmark smoke tests should exercise CLI behavior and result integrity without duplicating the transform implementation.
+- Expose `--width`, `--height`, `--depth`, `--frames` and `--seed` for generated data. Keep the [existing packing tests](../../../../xrif/tests/xrif_test_packed_parallel.c) as the independent layout checks. Benchmark smoke tests should exercise CLI behavior and result integrity without duplicating the transform implementation.
 - Keep benchmark smoke tests under `BUILD_TESTING` in `benchmarks/CMakeLists.txt`, independent of Check and Subunit discovery. The runner must also build with `BUILD_TESTING=OFF`. Introduce the FITS and Blosc2 discovery work only with the corresponding adapters.
 
 ### Milestone 1 implementation and verification
@@ -35,7 +35,7 @@ The root option adds `benchmarks/` independently of library test discovery. The 
 
 ### Milestone 2 implementation and verification
 
-The historical camera workloads need arbitrary local paths and reproducible frame selections. The [case table and examples](../../../benchmarks/README.md#camera-inputs) use the same CLI as synthetic cases. This keeps dataset names and paths out of the executable. The benchmark-only `XRIF_BENCHMARK_CFITSIO` setting defaults to `AUTO`, with `ON` to require support and `OFF` to skip discovery. CMake prefers the pkg-config target and otherwise imports the detected library and headers. The XRIF library has no CFITSIO dependency.
+The historical camera workloads need arbitrary local paths and reproducible frame selections. The [case table and examples](../../../README.md#camera-inputs) use the same CLI as synthetic cases. This keeps dataset names and paths out of the executable. The benchmark-only `XRIF_BENCHMARK_CFITSIO` setting defaults to `AUTO`, with `ON` to require support and `OFF` to skip discovery. CMake prefers the pkg-config target and otherwise imports the detected library and headers. The XRIF library has no CFITSIO dependency.
 
 The reader accepts three-axis primary images with 16-bit integer storage, unit scale and zero point 0 or 32768. Axis 3 maps to frames at depth 1. The optional zero-based `--first-frame` and positive `--frames` select a contiguous range, defaulting to the whole cube. Check dimensions, offsets and the remaining frame count before allocation. CFITSIO converts selected physical pixels to signed shorts, reporting overflow and nulls. Read once in bounded chunks and close the file before warm-ups. Both input sources share the fingerprint, XRIF adapter, timers, verification and 32-column CSV v1. For FITS, leave pattern and seed empty and retain the command alongside results for path and offset provenance.
 
@@ -53,9 +53,9 @@ All 23 Release CTest entries passed. Strict C11 serial builds with one handle pa
 
 ### Milestone 3 implementation and verification
 
-The [comparison adapters](../../../benchmarks/comparisons.c) use the existing input, timers, warm-ups, verification, cleanup and 32-column CSV v1. Both accept a single worker and fixed settings. Reject explicit XRIF codec and transform options for these cases. Before decoding, invert the input bytes outside the timers so a missing write cannot leave a correct pixel behind. Check the positive encoded size against capacity and require either a zero Rice decoder status or the exact Blosc2 decoded byte count.
+The [comparison adapters](../../../src/comparisons.c) use the existing input, timers, warm-ups, verification, cleanup and 32-column CSV v1. Both accept a single worker and fixed settings. Reject explicit XRIF codec and transform options for these cases. Before decoding, invert the input bytes outside the timers so a missing write cannot leave a correct pixel behind. Check the positive encoded size against capacity and require either a zero Rice decoder status or the exact Blosc2 decoded byte count.
 
-- The user supplied [CFITSIO 4.8.0 Rice](../../../benchmarks/cfitsio/README.md) with its license. This supersedes the proposed system `fitsio2.h` probe. Build the source separately under `XRIF_BENCHMARK_RICE=ON` by default. A small private header isolates the symbols and diagnostics from any system CFITSIO. UBSan found signed left shifts of negative differences and overflowing bit buffers in the original encoder. Use unsigned arithmetic for those shifts and preserve the upstream formatting.
+- The user supplied [CFITSIO 4.8.0 Rice](../../../external/cfitsio/README.md) with its license. This supersedes the proposed system `fitsio2.h` probe. Build the source separately under `XRIF_BENCHMARK_RICE=ON` by default. A small private header isolates the symbols and diagnostics from any system CFITSIO. UBSan found signed left shifts of negative differences and overflowing bit buffers in the original encoder. Use unsigned arithmetic for those shifts and preserve the upstream formatting.
 - Rice encodes the selected samples as one stream with adjacent differences and 32-pixel blocks. The initial pixel needs two bytes and each block needs four selector bits. In a block of length `n` and normal split `f`, the encoder's split rule bounds the quotient sum by `2n + floor(floor(n/2) / 2^f)`. With `n <= 32` and `f <= 13`, the remainders and unary codes together require at most `16n` bits. Higher splits use 16-bit direct coding. Allocate `raw_bytes + 2 + ceil(pixels / 64)` bytes and reject values above `INT_MAX` before calling the encoder. Some upstream overflow checks follow the writes.
 - `XRIF_BENCHMARK_BLOSC2=AUTO` uses pkg-config or an imported library and checks the C context API at compile and link time. The runner checks Zstd support and effective context settings at runtime. Use reusable single-threaded contexts with Zstd level 9, byte shuffle, element size 2 and automatic block size. Reserve `BLOSC2_MAX_OVERHEAD` beyond the raw bytes, enforce the library input limit and count the complete returned chunk. The new code uses the context API independently of the legacy example's global settings.
 
@@ -75,11 +75,11 @@ All 23 Release tests passed. Strict C11 serial builds passed the benchmark tests
 
 The following plot notes describe the original runs. The [current figures](2026-12-25-benchmark-automation.md#camera-run) use a shared Rice table and the integrated XRIF codec.
 
-The original figure divided timings by a fixed 0.191171 seconds. To compare the new implementation fairly, remeasure all 17 plotted cases and add optimized Rice in one Release build. Preserve the legacy plot and results. The [new Gnuplot file](https://github.com/jaredmales/xrif/blob/b376733/benchmarks/plots/pwfs1_rice.gp) reads the [six encode times and median for each case](../../../benchmarks/plots/pwfs1_rice.csv) and locates the stock Rice row by name. The full log-scale view and the detail view both use that median as 1×. Fractions use unrounded payload and raw byte counts.
+The original figure divided timings by a fixed 0.191171 seconds. To compare the new implementation fairly, remeasure all 17 plotted cases and add optimized Rice in one Release build. Preserve the legacy plot and results. The [new Gnuplot file](https://github.com/jaredmales/xrif/blob/b376733/benchmarks/plots/pwfs1_rice.gp) reads the [six encode times and median for each case](../../../plots/pwfs1_rice.csv) and locates the stock Rice row by name. The full log-scale view and the detail view both use that median as 1×. Fractions use unrounded payload and raw byte counts.
 
 The 2026-12-24 measurements used the full pwfs1 cube, the benchmark framework at `2dfd8d2` and the [Rice experiment](2026-12-24-rice.md) in the working tree. Built both targets from `experiments/rice` with GCC 15.2, C11 Release, OpenMP, LZ4 1.8.3, zlib 1.3.1, Zstd 1.5.7 and Blosc2 2.23.0. Each case had one verified warm-up and six measured iterations. Single-worker runs used logical CPU 2 on the i9-12900HK. The original parallel worker count was unknown. Use four workers on CPUs 2, 4, 6 and 8 for the three parallel bitpack cases. The figure retains the original subset, omitting parallel bytepack and renibble.
 
-The paired experiment verified identical 8,089,500-byte Rice streams. Stock and optimized Rice medians were 51.093 ms and 15.564 ms. The 3.28× speedup is the ratio of those medians. All 108 measured round trips passed with the same input fingerprint and size. Checked the XRIF fractions against the original results, recomputed the medians, and inspected the rendered figure. See the [rebuild commands](../../../benchmarks/README.md#camera-comparison-plots).
+The paired experiment verified identical 8,089,500-byte Rice streams. Stock and optimized Rice medians were 51.093 ms and 15.564 ms. The 3.28× speedup is the ratio of those medians. All 108 measured round trips passed with the same input fingerprint and size. Checked the XRIF fractions against the original results, recomputed the medians, and inspected the rendered figure. See the [rebuild commands](../../../README.md#camera-comparison-plots).
 
 ### PWFS2 and science comparisons
 
@@ -95,8 +95,8 @@ The paired experiment verified byte-for-byte identical Rice streams on both cube
 
 | Full cube | Stock Rice | Optimized Rice | Speedup | Payload bytes |
 |---|---:|---:|---:|---:|
-| [PWFS2](../../../benchmarks/plots/pwfs2_rice.csv) | 3314.408 ms | 991.760 ms | 3.34× | 404,633,760 |
-| [Science](../../../benchmarks/plots/science_rice.csv) | 3879.470 ms | 1113.547 ms | 3.48× | 550,890,846 |
+| [PWFS2](../../../plots/pwfs2_rice.csv) | 3314.408 ms | 991.760 ms | 3.34× | 404,633,760 |
+| [Science](../../../plots/science_rice.csv) | 3879.470 ms | 1113.547 ms | 3.48× | 550,890,846 |
 
 All 216 measured round trips passed. We checked fingerprints, observed worker counts, payload lengths and codec settings against the runner output. Serial and four-worker bitpack produced equal lengths for every codec on each cube. We recomputed the plotted medians and fractions, checked the PDF tables and inspected both figures. Reversing the CSV rows left each rendering unchanged. The plots rejected missing or duplicate Rice cases, a mismatched input fingerprint and unequal Rice payload lengths.
 
@@ -167,9 +167,9 @@ A separate public-API check exposed errors the camera cases missed. To reproduce
 
 Serial controls and bytepack at one, two and four workers passed. Some two-worker runs also failed for the packed methods. To isolate the stage I differenced once serially, saved the result and compared repeated reorders against a serial reference, then unreordered without a codec. With four workers, 62 of 2,000 three-frame bitpack results and 11 of 2,000 two-frame renibble results differed already at reorder and failed inversion.
 
-In the original `src/xrif_reorder_bitpack.c` the parallel pixel loop added into words shared by groups of 16 pixels. In `src/xrif_reorder_bytepack_renibble.c` pairs of pixels added into shared bytes. Splitting a group between workers allowed conflicting updates. The latter concern was noted in the [October audit](../2026-10/2026-10-11-xrif-bug-audit.md). This evidence concerns parallel packing and does not explain the serial pwfs2 discrepancy.
+In the original `src/xrif_reorder_bitpack.c` the parallel pixel loop added into words shared by groups of 16 pixels. In `src/xrif_reorder_bytepack_renibble.c` pairs of pixels added into shared bytes. Splitting a group between workers allowed conflicting updates. The latter concern was noted in the [October audit](../../../../xrif/agents/plans/2026-10/2026-10-11-xrif-bug-audit.md). This evidence concerns parallel packing and does not explain the serial pwfs2 discrepancy.
 
-**Update after the review.** The [parallel packing fix](2026-12-23-parallel-packing.md) assigns complete groups to workers. The repaired runs matched the old serial payloads on pwfs1. Include both parallel methods on builds with the fix and continue verifying every iteration. Report an invalid bitpack layout as a failed case. Older builds with the races should remain diagnostic only.
+**Update after the review.** The [parallel packing fix](../../../../xrif/agents/plans/2026-12/2026-12-23-parallel-packing.md) assigns complete groups to workers. The repaired runs matched the old serial payloads on pwfs1. Include both parallel methods on builds with the fix and continue verifying every iteration. Report an invalid bitpack layout as a failed case. Older builds with the races should remain diagnostic only.
 
 ## Original implementation design
 
@@ -222,7 +222,7 @@ The example emits one CSV header and five verified samples, numbered 1 through 5
 
 Match runs by input identity and effective case settings. Keep revision and build provenance available for paired comparisons. For a serial/parallel comparison, vary only the worker settings. Use the raw counts and times as the source of truth for derived metrics.
 - Use a monotonic elapsed clock around each public call, including registry overhead. Keep XRIF performance collection enabled and cross-check `xrif_compression_ratio` against the byte counts. Optional internal stage times are diagnostics. XRIF uses `CLOCK_REALTIME` internally and excludes some call overhead. Do not mix those numbers with external timings. Flag unresolved timer intervals instead of dividing by zero.
-- For [combined PREVIOUS packing](2026-12-24-combined-previous-packing.md), the zero difference interval is intentional. Compare the sum of difference and reorder times across staged and combined encoders.
+- For [combined PREVIOUS packing](../../../../xrif/agents/plans/2026-12/2026-12-24-combined-previous-packing.md), the zero difference interval is intentional. Compare the sum of difference and reorder times across staged and combined encoders.
 - Derive `payload_bytes / raw_bytes`, throughput in raw MiB/s for each direction and paired round-trip time `encode_ns + decode_ns`. Retain individual samples. Later scripts can report medians and interquartile ranges, alternate revisions, pin workers and record CPU, affinity and build flags as in the handle comparison. Keep file I/O and setup latency separate. No scripts or performance thresholds in this step.
 
 ## Acceptance checks by milestone

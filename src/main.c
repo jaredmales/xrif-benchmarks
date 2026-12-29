@@ -17,7 +17,7 @@ static void usage( FILE *out )
            "  --input fits --file PATH [--first-frame N] [--frames COUNT]\n"
            "  --input synthetic --pattern ramp-v1|noise-v1 --width W --height H --frames COUNT\n"
            "  --difference mean-100 --handles single|persistent --warmup 1 --repeat 5\n"
-           "  Output is a per-plane CPU diagnostic CSV. See benchmarks/README.md.\n",
+           "  Output is a per-plane CPU diagnostic CSV. See README.md.\n",
            out );
 #else
     fputs( "Usage: xrif_benchmark [--list | --help | options]\n"
@@ -30,8 +30,11 @@ static void usage( FILE *out )
            "  XRIF only: --difference mean|mean-N|mean-paeth|previous|pixell|paeth|auto --reorder "
            "bytepack|renibble|bitpack\n"
            "  XRIF default: mean (100 frames) with bitpack, mean-0 uses all frames\n"
-           "  Experiment: --difference fixed2|fixed9|mean-fixed2|mean-fixed9|mean-ema|mean-staged|mean-fused|"
+           "  Experiment: --difference fixed2|fixed9 --reorder bitpack\n"
+#if BENCH_DEVELOPMENT
+           "  Experiment: --difference mean-fixed2|mean-fixed9|mean-ema|mean-staged|mean-fused|"
            "mean-tiled|mean-moving|median-moving --reorder bitpack\n"
+#endif
            "  XRIF only: --difference none --reorder none   (Rice or serial control)\n"
            "  --workers 1 --warmup 1 --repeat 5\n"
            "Use --list to check backend, input, codec and OpenMP availability.\n",
@@ -219,6 +222,7 @@ int main( int argc, char **argv )
         if( !strcmp( argv[1], "--list" ) )
         {
             puts( BENCH_HAVE_CFITSIO ? "inputs=synthetic,fits" : "inputs=synthetic" );
+            puts( "benchmark_revision=" BENCH_SUITE_REVISION );
             puts( "patterns=ramp-v1,noise-v1\ntypes=int16" );
             printf( "backends=" );
             for( size_t i = 0; bench_backends[i]; ++i )

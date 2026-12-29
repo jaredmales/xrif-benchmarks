@@ -1,7 +1,7 @@
 /** \file test_runner.c
  * \brief Check benchmark verification and cleanup after a failed round trip.
  */
-#include "../benchmark.h"
+#include "benchmark.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -123,6 +123,7 @@ static bool check_sampled_mean( const char *method, uint32_t width, int workers,
     return bench_xrif.m_close( &s ) && ok;
 }
 
+#if BENCH_DEVELOPMENT
 /// Check the EMA seed, causal updates, fractional accumulation and signed wraparound.
 static bool check_exponential_mean( void )
 {
@@ -335,14 +336,19 @@ static bool check_mean_bytes( uint32_t width, uint32_t depth, uint32_t frames )
     free( payload );
     return ok;
 }
+#endif
 
 /// Exercise the same failure and recovery paths for every enabled backend.
 int main( void )
 {
+#if BENCH_DEVELOPMENT
     for( int median = 0; median <= 1; ++median )
         if( !check_moving( 3, median ) || !check_moving( 100, median ) || !check_moving( 217, median ) )
             return EXIT_FAILURE;
-    if( !check_long_mean() || !check_exponential_mean() || ( XRIF_MAX_HANDLES > 1 && !check_mean_stream() ) )
+    if( !check_long_mean() || !check_exponential_mean() )
+        return EXIT_FAILURE;
+#endif
+    if( XRIF_MAX_HANDLES > 1 && !check_mean_stream() )
         return EXIT_FAILURE;
     if( XRIF_MAX_HANDLES > 1 )
     {
@@ -352,6 +358,7 @@ int main( void )
                     !check_sampled_mean( "mean-100", width, workers, 44, 1392 ) )
                     return EXIT_FAILURE;
     }
+#if BENCH_DEVELOPMENT
     const uint16_t one = 1;
     if( XRIF_MAX_HANDLES > 1 && *(const unsigned char *)&one )
     {
@@ -361,6 +368,7 @@ int main( void )
             !check_mean_bytes( 8, 1, 65536 ) || !check_mean_bytes( 8, 1, 65537 ) )
             return EXIT_FAILURE;
     }
+#endif
     for( size_t i = 0; bench_backends[i]; ++i )
     {
         backend = bench_backends[i];

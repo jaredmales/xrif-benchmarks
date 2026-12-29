@@ -1,0 +1,14 @@
+/datasets/data/
+/results/
+/build*/
+/_build*/
+__pycache__/
+*.py[cod]
+*.fits
+*.fits.gz
+*.fits.fz
+*.raw
+*.gmon
+gmon.out
+.vscode/
+.DS_Store

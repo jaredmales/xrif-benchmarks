@@ -6,7 +6,7 @@ How much time does XZ take relative to Zstd on MEAN-100 residuals? Does a fixed 
 
 ## Measurement design
 
-Use the Release runner at `9b2a154` with GCC 15.2, OpenMP, CFITSIO, JPEG XL, Zstandard, zlib and XZ. Run the timed cases sequentially on AC in the performance profile, with passive OpenMP waiting and close binding to CPU 2 or CPUs 2, 4, 6 and 8. The [sweep](../../../benchmarks/sweep.py) checks the power profile, worker count, lossless reconstruction and payload agreement. Use the medians of the measured iterations. Include prediction, packing and compression in XRIF elapsed time. Exclude input loading, verification and the XRIF header. Use the single-worker CFITSIO Rice time for each camera and direction as the relative-time denominator.
+Use the Release runner at `9b2a154` with GCC 15.2, OpenMP, CFITSIO, JPEG XL, Zstandard, zlib and XZ. Run the timed cases sequentially on AC in the performance profile, with passive OpenMP waiting and close binding to CPU 2 or CPUs 2, 4, 6 and 8. The [sweep](../../../scripts/sweep.py) checks the power profile, worker count, lossless reconstruction and payload agreement. Use the medians of the measured iterations. Include prediction, packing and compression in XRIF elapsed time. Exclude input loading, verification and the XRIF header. Use the single-worker CFITSIO Rice time for each camera and direction as the relative-time denominator.
 
 | Camera | Image | Frames | Raw bytes | FNV-1a 64 |
 | --- | --- | ---: | ---: | --- |
@@ -14,7 +14,7 @@ Use the Release runner at `9b2a154` with GCC 15.2, OpenMP, CFITSIO, JPEG XL, Zst
 | PWFS2 | 120 × 120 | 30,000 | 864,000,000 | `1fc329b160fbbe15` |
 | Science | 1024 × 1024 | 512 | 1,073,741,824 | `ac1af64fe7399434` |
 
-1. Run the 69-case [BITPACK preset](../../../benchmarks/README.md#automated-sweeps) with one verified warm-up and six measurements. Retain CFITSIO Rice, XRIF Rice and JPEG XL effort 1. Compare AUTO using LZ4, LZ4HC, Zstd, adaptive zlib and hybrid against explicit MEAN-100 using the same codecs except LZ4HC.
+1. Run the 69-case [BITPACK preset](../../../README.md#automated-sweeps) with one verified warm-up and six measurements. Retain CFITSIO Rice, XRIF Rice and JPEG XL effort 1. Compare AUTO using LZ4, LZ4HC, Zstd, adaptive zlib and hybrid against explicit MEAN-100 using the same codecs except LZ4HC.
 2. Repeat the MEAN-100 and BITPACK measurements with XZ preset 1 and CRC64, once with each worker count. The codec uses one liblzma stream. Additional workers can accelerate XRIF transforms.
 3. Run PIXELL, Paeth, fixed 2×2 and fixed 9×9 on every image with Zstd and adaptive zlib, BITPACK and both worker counts. Also apply Paeth and both fixed predictors to the MEAN-100 reference alone. Use one verified warm-up and three measurements per case. The experimental fixed references use staged prediction. Timing differences from native MEAN include staging.
 4. Compare independent image encoders by summing all complete encoded image streams. Verify every image and distinguish process totals from in-memory medians on the timing comparison. QT26 denotes the unmodified [Astronomy-Compressor implementation](https://github.com/xavifeme00/Astronomy-Compressor/tree/294d117) with context model 4 and the [archived weights](../../../experiments/astronomy/pwfs1-weights.txt) shared across the three cameras. The model was trained on PWFS1 frame 1, so the full PWFS1 result includes one training image. Exclude model distribution. Keep FITS sample order and the physical pixel values used by XRIF. Compare lossless JPEG-LS, reversible JPEG 2000 and bzip2 on the same planes.
@@ -51,7 +51,7 @@ Every case reconstructed all input bytes. Percent changes below use each camera'
 | Science | Zstd | +4.19% | +5.24% | +1.28% | −0.27% | −0.0089% |
 | Science | Adaptive zlib | +5.87% | +7.34% | +2.65% | −0.15% | −0.0095% |
 
-The [eight-frame science result](2026-12-27-xrif-development.md#fixed-spatial-predictors) had suggested a larger benefit from 9×9. The reference overhead falls from one extra frame per eight to one per 512. Fixed 9×9 retained a slight advantage on the full science cube with both codecs.
+The [eight-frame science result](../../../../xrif/agents/plans/2026-12/2026-12-27-xrif-development.md#fixed-spatial-predictors) had suggested a larger benefit from 9×9. The reference overhead falls from one extra frame per eight to one per 512. Fixed 9×9 retained a slight advantage on the full science cube with both codecs.
 
 Fixed 9×9 with adaptive zlib took 508,051,546 bytes on science. That saved 718,718 bytes (0.14%) over MEAN-100 with hybrid. Encoding and decoding took 15.11 and 13.14 seconds with one worker, compared with 2.74 and 1.43 seconds for hybrid. With four workers those times were 4.54 and 5.04 seconds versus 1.05 and 0.48 seconds. Applying 9×9 to just the adaptive zlib MEAN reference saved 48,475 bytes compared with the ordinary PIXELL reference. None of the reference substitutions changed total bytes by as much as 0.032% on any cube.
 
@@ -92,12 +92,12 @@ For each direction, sum wall time around one command per image in one pass. Incl
 Recomputed the six totals from 152 saved batches and checked contiguous frame ranges, fingerprints, verified counts and sizes for all 31,024 frames. Recreate the figure from the two archived CSV summaries with the following command from the repository root.
 
 ```sh
-python3 experiments/2026-12-28-full/astronomy_timing.py --out benchmarks/results/2026-12-28-full/plots
+python3 experiments/2026-12-28-full/astronomy_timing.py --out results/2026-12-28-full/plots
 ```
 
 ## Reading the legends
 
-The payload bar chart, legends and comparison tables follow one codec order, skipping absent methods. Group the non-XRIF results first, followed by XRIF Rice and the other XRIF codecs. Keep variants of each codec together and show one worker before four. The [shared renderer](../../../benchmarks/figures.py) sets the order independently of the measurement sequence. Relative times always use the CFITSIO Rice row identified by codec and predictor.
+The payload bar chart, legends and comparison tables follow one codec order, skipping absent methods. Group the non-XRIF results first, followed by XRIF Rice and the other XRIF codecs. Keep variants of each codec together and show one worker before four. The [shared renderer](../../../scripts/figures.py) sets the order independently of the measurement sequence. Relative times always use the CFITSIO Rice row identified by codec and predictor.
 
 The timing plots use a navy star for CFITSIO Rice, red shapes for XRIF and a common circle in a distinct color for each other external codec. The tables show the plotted symbols next to the method names. Filled and open points distinguish one and four workers. The green circle represents QT26 using its own threading. Red tones are reserved for XRIF, so the other external codecs use blue, cyan, indigo and gray. The CLI and CSV identifier remains `astronomy`. In the payload chart the symbols identify codecs, since payload size agrees across worker counts.
 
@@ -110,7 +110,7 @@ AUTO selected MEAN on every camera. Give each camera one wider plot and keep the
 Recreate the figures and combined PDF from the [plotting script](../../../experiments/2026-12-28-full/camera_figures.py), archived summaries and Poppler's `pdfunite`.
 
 ```sh
-out=benchmarks/results/2026-12-28-full
+out=results/2026-12-28-full
 python3 experiments/2026-12-28-full/camera_figures.py --out "$out/plots" --pdf "$out/full-camera-results.pdf"
 ```
 
@@ -120,4 +120,4 @@ The [summary](../../../experiments/2026-12-28-full/summary.csv) covers 159 in-me
 
 The [external totals](../../../experiments/2026-12-28-full/external.csv) cover 124,096 image round trips across four codecs. Each input matched the XRIF cube fingerprint, and every first image matched the archived input hash and compressed size for that codec. Every decoded plane matched byte for byte. The QT26 CLI ran once per plane per direction. FFmpeg batched independent JPEG-LS and reversible OpenJPEG codestreams into groups of up to 256 PWFS or 16 science images per process. Python's bzip2 binding used level 9 per image. External totals reflect a single traversal with different process, threading and I/O costs. Interpret the QT26 process timings as the observed cost of this command-line workflow.
 
-Local figures, the seven-page PDF, raw sweep records and run metadata are under `benchmarks/results/2026-12-28-full/`. The `plots/` subdirectory contains the PNG and PDF figures. The raw inputs and generated figures stay outside Git.
+Local figures, the seven-page PDF, raw sweep records and run metadata are under `results/2026-12-28-full/`. The `plots/` subdirectory contains the PNG and PDF figures. The raw inputs and generated figures stay outside Git.

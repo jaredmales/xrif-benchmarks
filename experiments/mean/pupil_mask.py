@@ -13,7 +13,7 @@ from astropy.io import fits
 import numpy as np
 import zstandard as zstd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "benchmarks"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from sweep import CAMERAS, check_camera, require
 
 # Count an extra v1 header for the second stream. The first header is common to all cases.
@@ -161,13 +161,13 @@ def experiment(binaries, tmp, data, camera, difference, outliers):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bin-dir", type=Path, required=True, help="Directory with runner and Hybrid profiler")
-    parser.add_argument("--data", type=Path, default=Path("benchmarks/data"))
+    parser.add_argument("--data", type=Path, default=Path("datasets/data"))
     parser.add_argument("--camera", choices=CAMERAS, help="Select one cube (default: both PWFS cubes)")
     parser.add_argument("--outliers", action="store_true",
                         help="Select pixels above twice the median temporal standard deviation instead of clustering")
     parser.add_argument("--difference", choices=("mean-100", "mean-ema"), default="mean-100",
                         help="The leaky mean comparison uses only the noise mask")
-    parser.add_argument("--out", type=Path, default=Path("benchmarks/results/pupil-mask.csv"))
+    parser.add_argument("--out", type=Path, default=Path("results/pupil-mask.csv"))
     args = parser.parse_args()
     rows = []
     with tempfile.TemporaryDirectory() as tmp:

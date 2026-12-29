@@ -70,7 +70,7 @@ void bench_list_xrif( void )
     for( const method *p = reorders + 1; p->m_name; ++p )
         printf( ",mean-0/%s,mean-64/%s,mean-100/%s", p->m_name, p->m_name, p->m_name );
     printf( ",fixed2/bitpack,fixed9/bitpack" );
-    if( XRIF_MAX_HANDLES > 1 )
+    if( BENCH_DEVELOPMENT && XRIF_MAX_HANDLES > 1 )
         printf( ",mean-fixed2/bitpack,mean-fixed9/bitpack,mean-ema/bitpack,mean-staged/bitpack,mean-fused/bitpack,"
                 "mean-tiled/bitpack,mean-moving/bitpack,median-moving/bitpack" );
     putchar( '\n' );

@@ -1,0 +1,23 @@
+{
+    "version": 1,
+    "cameras": {
+        "pwfs1": {
+            "description": "MagAO-X wavefront sensor",
+            "file": "camwfs_20210924221723911938000.fits",
+            "width": 120, "height": 120, "frames": 512,
+            "input_fnv1a64": "27e36a9049d3447d"
+        },
+        "pwfs2": {
+            "description": "SCExAO wavefront sensor, faint star, 14-bit EMCCD",
+            "file": "aol0_wfsim.11_20_27.099960459.fits",
+            "width": 120, "height": 120, "frames": 30000,
+            "input_fnv1a64": "1fc329b160fbbe15"
+        },
+        "science": {
+            "description": "MagAO-X science camera, 2019 archive",
+            "file": "camsci1_20191114183721143816929.fits",
+            "width": 1024, "height": 1024, "frames": 512,
+            "input_fnv1a64": "ac1af64fe7399434"
+        }
+    }
+}

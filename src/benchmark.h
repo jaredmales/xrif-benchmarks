@@ -115,6 +115,13 @@ void bench_invalidate_pixels( bench_session *session );
 /// Apply or reverse a fixed spatial window on a checked INT16 handle.
 void bench_spatial( xrif_t id, unsigned window, bool inverse );
 
+#if BENCH_DEVELOPMENT
+/// Resolve predictors that use the private XRIF mean kernels.
+bench_mean_mode bench_experimental_mean( const char *name, uint32_t *limit );
+
+/// Encode or decode the residuals and appended reference of an experimental predictor.
+xrif_error_t bench_experimental_transfer( bench_session *s, xrif_t id, bool decode );
+
 /// Difference or reconstruct a checked INT16 cube with an extra frame of storage at the end.
 /** Forward writes the rounded mean to the extra frame. Inverse reads it without recomputing it.
  * The caller applies PIXELL to that frame separately. A zero limit selects all frames.
@@ -133,6 +140,7 @@ void bench_ema_predict( int16_t *pixels, size_t frame, uint32_t frames, int work
  * Restore this seed before calling the inverse. Each later prediction excludes the current image.
  */
 void bench_moving_predict( int16_t *pixels, size_t frame, uint32_t frames, int workers, bool inverse, bool median );
+#endif
 
 /// Resolve native MEAN and its benchmark controls. Optionally return the sample limit (zero for all frames).
 bench_mean_mode bench_mean_method( const char *name, uint32_t *limit );

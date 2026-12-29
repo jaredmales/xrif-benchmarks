@@ -12,7 +12,7 @@ from matplotlib.colors import ListedColormap
 from matplotlib.patches import Rectangle
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "benchmarks"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from sweep import CAMERAS
 
 
@@ -122,8 +122,8 @@ if __name__ == "__main__":
     parser.add_argument("--camera", choices=("pwfs2", "science"), default="pwfs2")
     parser.add_argument("--source", type=Path, help="Override the selected camera's FITS path")
     parser.add_argument("--index", type=int, help="Zero-based frame index (default: middle frame)")
-    parser.add_argument("--out", type=Path, default=Path("benchmarks/results"))
+    parser.add_argument("--out", type=Path, default=Path("results"))
     args = parser.parse_args()
     filename, _, _, frames, _ = CAMERAS[args.camera]
-    source = args.source or Path("benchmarks/data") / filename
+    source = args.source or Path("datasets/data") / filename
     render(source, frames//2 if args.index is None else args.index, args.out, args.camera)

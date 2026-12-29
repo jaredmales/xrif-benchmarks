@@ -1,6 +1,6 @@
 # Benchmark impact of the parallel packing fix
 
-2026-12-24 · [Correctness change](2026-12-23-parallel-packing.md) · [Workload definitions](2026-12-23-benchmark-framework.md)
+2026-12-24 · [Correctness change](../../../../xrif/agents/plans/2026-12/2026-12-23-parallel-packing.md) · [Workload definitions](2026-12-23-benchmark-framework.md)
 
 The fix cut renibble packing time by more than half on the 120 × 120 × 512 camera cube. With four workers, renibble plus LZ4 went from 10.49 to 9.04 ms per encode. For comparison, ordinary bytepack plus LZ4 took 10.31 ms in both builds. After the fix, renibble beat bytepack on encode time in all 12 four-worker passes and produced 5.9% fewer bytes (8,732,555 versus 9,282,377). With one worker, bytepack still encoded faster.
 

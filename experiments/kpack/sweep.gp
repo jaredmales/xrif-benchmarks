@@ -9,7 +9,7 @@ array titles[3] = ["PWFS1", "PWFS2", "Science"]
 array bytes[3]
 array rice[3]
 do for [i=1:3] {
-    stats "../../benchmarks/plots/".cubes[i]."_rice.csv" using (strcol(1) eq "stock-rice" ? (size=$5, 100.0*$6/$5) : 1/0) nooutput
+    stats "../../plots/".cubes[i]."_rice.csv" using (strcol(1) eq "stock-rice" ? (size=$5, 100.0*$6/$5) : 1/0) nooutput
     if (!exists("STATS_records") || STATS_records != 1) { exit error "Missing or duplicate Rice reference" }
     bytes[i] = size
     rice[i] = STATS_min

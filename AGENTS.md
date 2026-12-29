@@ -1,0 +1,9 @@
+# XRIF benchmark contributors
+
+- Document significant work in `agents/plans/YYYY-MM/`. Record the question, assumptions, method, verification, limitations and follow-up. Preserve historical measurements and identify the XRIF and benchmark revisions separately.
+- Keep the default build a C11 consumer of installed XRIF. Use `XRIF_SOURCE_DIR` for private kernels, experimental predictors and profiling. Production changes, format specifications and library regression tests belong in XRIF.
+- Preserve licensing and attribution. Keep the vendored CFITSIO source and generated artifacts out of formatting passes. Use clang-format 21 with the checked-in configuration for changed C code. Use Doxygen file briefs, short function summaries and separate details for non-obvious contracts. Preserve parameters, return values and cross-references.
+- Keep camera files, intermediate streams, builds and local results out of Git. Track only reviewed summaries, research inputs and reproducible scripts. Add camera geometry, provenance and fingerprints to the manifest when introducing a dataset.
+- Verify every decoded byte. Check both build modes when changing shared code. Exercise serial and parallel cases, disabled dependencies and invalid inputs as applicable. Use sanitizers for memory and arithmetic changes. Avoid performance thresholds in tests.
+- For timings record the CPU and power settings, workers, build, versions, input identity, sample counts, payload accounting and timing boundaries. Distinguish process times from in-memory measurements. Never substitute profiler timings for normal runs.
+- Use local feature branches named `<username>/<feature>`. Keep changes focused, include the plan and add `Co-authored by <model-name>` to agent-assisted commits. Include model and prompt attribution in agent-assisted PR descriptions. Report files changed, checks performed and remaining limitations.

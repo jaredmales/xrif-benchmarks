@@ -6,7 +6,7 @@ Does replacing the [leaky mean](2026-12-28-leaky-mean.md) with an exact 100-fram
 
 ## Implementation
 
-- Add `mean-moving` and `median-moving` to the signed 16-bit BITPACK [benchmark](../../../benchmarks/mean.c) and custom sweeps. Keep both experimental. No XRIF library, format, AUTO or default changes.
+- Add `mean-moving` and `median-moving` to the signed 16-bit BITPACK [benchmark](../../../experiments/mean/predictors.c) and custom sweeps. Keep both experimental. No XRIF library, format, AUTO or default changes.
 - Predict the first 100 frames with their per-pixel mean or median. Store that single seed after PIXELL differencing, as for EMA. For 2–100 frames use all available images. For one image use native PIXELL.
 - Starting with frame 101, predict each pixel from the preceding 100 actual samples. Frame 101 still uses frames 1–100. Frame 102 uses frames 2–101. The inverse restores the seed and rebuilds the window from reconstructed samples. Round the mean or the midpoint of the two central values to nearest, with ties away from zero. Residual arithmetic wraps modulo 65536.
 - Assign spatial tiles of 64 pixels to workers. Keep a ring of 100 samples per pixel and update 32-bit sums by subtracting the outgoing sample and adding the incoming one. The maximum absolute sum is 3,276,800. For the median, maintain a sorted copy per pixel by finding the two ranks and shifting the intervening samples. Equal incoming and outgoing values require no work. Together the ring and sorted scratch occupy 25 KiB per worker, plus 256 bytes for sums.
@@ -14,8 +14,8 @@ Does replacing the [leaky mean](2026-12-28-leaky-mean.md) with an exact 100-fram
 Run the following for each input from the [full camera run](2026-12-28-full-camera-benchmarks.md).
 
 ```sh
-runner=build-bench/benchmarks/xrif_benchmark
-cube=benchmarks/data/aol0_wfsim.11_20_27.099960459.fits
+runner=build-dev/xrif_benchmark
+cube=datasets/data/aol0_wfsim.11_20_27.099960459.fits
 for mode in mean-100 mean-ema mean-moving median-moving
 do
     "$runner" --input fits --file "$cube" --codec hybrid --difference "$mode" \
@@ -33,7 +33,7 @@ Count the reference and Hybrid directory, excluding the common XRIF header. Use 
 | PWFS2 | 30,000 | 383,934,012 | 382,579,300 | 382,809,106 | 381,364,481 |
 | Science | 512 | 508,770,264 | 508,571,742 | 508,753,307 | 509,043,182 |
 
-Repeat with the [working Hybrid sampler](2026-12-28-hybrid-throughput.md). Compare predictors within each build because the sampler can switch entire planes between literal storage and compression.
+Repeat with the [working Hybrid sampler](../../../../xrif/agents/plans/2026-12/2026-12-28-hybrid-throughput.md). Compare predictors within each build because the sampler can switch entire planes between literal storage and compression.
 
 | Camera | MEAN-100 | EMA | Moving mean | Moving median |
 | --- | ---: | ---: | ---: | ---: |

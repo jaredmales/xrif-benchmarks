@@ -13,15 +13,15 @@ Can the signed 16-bit science cube benefit from tracking changes in the PSF with
 
 ## Implementation
 
-Use [mean-ema](../../../benchmarks/mean.c) with the existing staged BITPACK path and a second handle for the reference. A single image uses native PIXELL. For two to 100 frames the residuals and seed match a fixed full-cube mean. Frame 101 still uses the initial seed. The observation at frame 101 first influences the prediction of frame 102. This exponential average has no abrupt eviction of the oldest sample. Its half-life is about 69 updates.
+Use [mean-ema](../../../experiments/mean/predictors.c) with the existing staged BITPACK path and a second handle for the reference. A single image uses native PIXELL. For two to 100 frames the residuals and seed match a fixed full-cube mean. Frame 101 still uses the initial seed. The observation at frame 101 first influences the prediction of frame 102. This exponential average has no abrupt eviction of the oldest sample. Its half-life is about 69 updates.
 
 With scale 32768, the largest possible signed 16-bit difference times the scale is 2,147,450,880. Adding the rounding bias of 50 fits in int32_t. Each update stays between the state and the sample. A 4096-pixel tile requires 16 KiB of state per worker. Keep the staged pass separate from packing while evaluating compression. The benchmark inverse is required to read the result.
 
 ```sh
-runner=build-bench/benchmarks/xrif_benchmark
+runner=build-dev/xrif_benchmark
 for mode in mean-100 mean-ema mean-0
 do
-    "$runner" --input fits --file benchmarks/data/camsci1_20191114183721143816929.fits \
+    "$runner" --input fits --file datasets/data/camsci1_20191114183721143816929.fits \
         --codec hybrid --difference "$mode" --reorder bitpack --workers 4 --warmup 0 --repeat 1
 done
 ```
@@ -68,7 +68,7 @@ The smallest source crop favors tracking while the background favors the full me
 
 ### Interaction with the in-progress Hybrid sampler
 
-The [new encoder](2026-12-28-hybrid-throughput.md) changes which planes it stores literally. Compare the predictors again within this build.
+The [new encoder](../../../../xrif/agents/plans/2026-12/2026-12-28-hybrid-throughput.md) changes which planes it stores literally. Compare the predictors again within this build.
 
 | Camera | MEAN-100 | EMA | EMA change |
 | --- | ---: | ---: | ---: |
@@ -103,6 +103,6 @@ Split PWFS2 into 58 disjoint 512-frame cubes to match the length of the single P
 
 ### Spatial and temporal checks
 
-Run `python3 experiments/mean/pwfs2_variability.py` with NumPy, Astropy and Matplotlib to regenerate `benchmarks/results/pwfs2-variability.png`. The [diagnostic](../../../experiments/mean/pwfs2_variability.py) uses all 300 non-overlapping 100-frame means. Subtract the temporal mean at each pixel. Average products over matching pixels and block pairs at each lag, then divide by the pooled zero-lag variance. Correlation falls from 0.643 at 100 frames to 0.238 at 500 and 0.113 at 1,000.
+Run `python3 experiments/mean/pwfs2_variability.py` with NumPy, Astropy and Matplotlib to regenerate `results/pwfs2-variability.png`. The [diagnostic](../../../experiments/mean/pwfs2_variability.py) uses all 300 non-overlapping 100-frame means. Subtract the temporal mean at each pixel. Average products over matching pixels and block pairs at each lag, then divide by the pooled zero-lag variance. Correlation falls from 0.643 at 100 frames to 0.238 at 500 and 0.113 at 1,000.
 
 Adjacent-block covariance averages 73.83 counts² at radii 10–24 pixels from each quadrant center and 0.15 counts² beyond radius 30. The masks are approximate. Removing each block's least-squares fit to an offset and a scaled long-term mean image leaves 99.59% of adjacent-block covariance. The persistent changes follow structure within the pupils. These measurements cannot distinguish changing illumination, AO residuals, readout effects or other causes. Repeat with longer MagAO-X sequences and synchronized telemetry before attributing the effect to a particular system.

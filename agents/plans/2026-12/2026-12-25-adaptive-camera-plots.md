@@ -2,7 +2,7 @@
 
 ## Comparison
 
-Extend the [camera comparisons](../../../benchmarks/README.md#camera-comparison-plots) with [adaptive zlib](2026-12-25-adaptive-zlib.md). Omit Blosc2 from the plots and the timed run to avoid its long encode times. The Blosc2 benchmark remains available.
+Extend the [camera comparisons](../../../README.md#camera-comparison-plots) with [adaptive zlib](../../../../xrif/agents/plans/2026-12/2026-12-25-adaptive-zlib.md). Omit Blosc2 from the plots and the timed run to avoid its long encode times. The Blosc2 benchmark remains available.
 
 Reuse the 23 non-Blosc2 cases per cube from the [earlier AC run](2026-12-25-ac-camera-benchmarks.md), preserved in Git at `ea9bf35`. These include the paired, byte-identical stock and optimized Rice results. Measure seven additional cases per cube on the same host. This extends an earlier run, so small timing differences may reflect changes in system load or clocks. The measurements compare the complete XRIF pipelines, including any transform changes since the earlier run.
 
@@ -36,4 +36,4 @@ Bitpack had the largest single-worker benefit on all three cameras. With four wo
 
 The run lasted from 12:20 to 12:31 MST on December 25. All 126 measured adaptive round trips verified on AC with the performance profile. The nine packed worker pairs matched in payload size. The ordinary zlib CSVs were checked against all 126 earlier measured round trips. The other baseline rows match the earlier comparison unchanged. All three focused tests for the benchmark and adaptive codec passed.
 
-Recomputed the medians and checked all speedups, time ratios, payload fractions and size changes against text extracted from the PDFs. Reversing the input rows produced identical figures. Negative tests rejected missing and duplicate cases, inconsistent input fingerprints and mismatched worker or Rice payload sizes. Some markers overlap when methods yield nearly identical results. The adjacent tables and summary preserve individual values. The [benchmark README](../../../benchmarks/README.md#camera-comparison-plots) links the PNGs, source CSVs and rebuild instructions.
+Recomputed the medians and checked all speedups, time ratios, payload fractions and size changes against text extracted from the PDFs. Reversing the input rows produced identical figures. Negative tests rejected missing and duplicate cases, inconsistent input fingerprints and mismatched worker or Rice payload sizes. Some markers overlap when methods yield nearly identical results. The adjacent tables and summary preserve individual values. The [benchmark README](../../../README.md#camera-comparison-plots) links the PNGs, source CSVs and rebuild instructions.

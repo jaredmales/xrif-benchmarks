@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import plot
 import sweep
 
@@ -127,7 +127,7 @@ class SweepTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             matrix = Path(tmp) / "cases.json"
             out = Path(tmp) / "results"
-            args = [sys.executable, "-B", str(sweep.ROOT / "sweep.py"), "--runner", RUNNER,
+            args = [sys.executable, "-B", str(sweep.ROOT / "scripts" / "sweep.py"), "--runner", RUNNER,
                     "--against", RUNNER, "--out", str(out), "--matrix", str(matrix), "--repeat", "2"]
             spec = {"inputs": {"a": {}}, "cases": [{"codec": ["lz4hc", "unknown"]}]}
             matrix.write_text(json.dumps(spec))

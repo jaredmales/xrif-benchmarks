@@ -27,7 +27,7 @@ static bool verify( const bench_case *cfg, fitsfile *file, int codec )
     const size_t   frame = width * height, count = frame * frames;
     uint16_t      *raw    = (uint16_t *)xrif_raw_buffer( id );
     unsigned char *packed = (unsigned char *)xrif_reordered_buffer( id );
-    size_t         bytes  = xrif_reordered_buffer_size( id );
+    size_t         bytes  = xrif_min_reordered_size( id );
     expected              = malloc( bytes );
     original              = malloc( 2 * count );
     if( !original || !expected )

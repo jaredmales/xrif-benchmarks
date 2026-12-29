@@ -19,7 +19,7 @@ static bool setup( const bench_case *cfg, bench_session *s )
 {
     if( one_bit )
         return cfg->m_depth == 1 && bench_xrif.m_setup( cfg, s ) &&
-               xrif_reordered_buffer_size( s->m_id ) == xrif_min_reordered_size( s->m_id );
+               xrif_reordered_buffer_size( s->m_id ) >= xrif_min_reordered_size( s->m_id );
     bench_case storage = *cfg;
     storage.m_reorder  = "bytepack";
     if( cfg->m_depth != 1 || s->m_bytes % 8 )
@@ -37,7 +37,7 @@ static bool trial( bench_session *s, bench_sample *sample )
     size_t         width = xrif_width( id ), frame = width * xrif_height( id ), count = s->m_bytes / 2;
     uint16_t      *raw    = (uint16_t *)s->m_pixels;
     unsigned char *packed = (unsigned char *)xrif_reordered_buffer( id );
-    size_t         bytes  = xrif_reordered_buffer_size( id );
+    size_t         bytes  = xrif_min_reordered_size( id );
     if( xrif_set_compress_direction( id, XRIF_DIRECTION_COMPRESS ) )
         return false;
     uint64_t start = bench_now_ns();

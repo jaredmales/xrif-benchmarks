@@ -16,11 +16,11 @@ The [two-bit prototype](two_bit.h) combines PREVIOUS with uniform packing at k =
 
 ## Optimized native bitpack
 
-The [one-bit prototype](bitpack.h) uses the [same PREVIOUS predictor](previous.h) as two-bit. It preserves XRIF's little-endian bitpack order, word stride and zero padding. The [compatibility test](bitpack_check.c) checks every reordered byte against stock XRIF and decodes in both directions. The saved comparison used XRIF `054e8e3` as its stock baseline. The `bitpack` mode calls the linked library, so rebuilding against [accelerated XRIF](../../../xrif/agents/plans/2026-12/2026-12-25-native-bitpack.md) measures its fused implementation. Use the earlier core revision to reproduce the stock timings.
+The [one-bit prototype](bitpack.h) uses the [same PREVIOUS predictor](previous.h) as two-bit. It preserves XRIF's little-endian bitpack order, word stride and zero padding. The [compatibility test](bitpack_check.c) checks every reordered byte against stock XRIF and decodes in both directions. The saved comparison used XRIF `054e8e3` as its stock baseline. The `bitpack` mode calls the linked library, so rebuilding against [accelerated XRIF](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-25-native-bitpack.md) measures its fused implementation. Use the earlier core revision to reproduce the stock timings.
 
 ![Single-worker encode and decode throughput including optimized native bitpack](bitpack.png)
 
-[Individual measurements](bitpack.csv) · [Method, results and limitations](../../../xrif/agents/plans/2026-12/2026-12-25-optimized-bitpack.md)
+[Individual measurements](bitpack.csv) · [Method, results and limitations](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-25-optimized-bitpack.md)
 
 ## Compare throughput
 

@@ -2,7 +2,7 @@
 
 ## Question and setup
 
-How does using [PIXELL](../../../../xrif/src/xrif_difference_pixelL.c) on every frame compare with [PREVIOUS](../../../../xrif/src/xrif_difference_previous.c) on the [three camera cubes](../../../README.md#camera-comparison-plots)? Both use the left pixel on the first frame, predicting row starts from above and the first sample of a plane from zero. PREVIOUS switches to the same location in the preceding frame for later frames. Each test compresses the entire cube as one record.
+How does using [PIXELL](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/src/xrif_difference_pixelL.c) on every frame compare with [PREVIOUS](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/src/xrif_difference_previous.c) on the [three camera cubes](../../../README.md#camera-comparison-plots)? Both use the left pixel on the first frame, predicting row starts from above and the first sample of a plane from zero. PREVIOUS switches to the same location in the preceding frame for later frames. Each test compresses the entire cube as one record.
 
 - XRIF `054e8e3`, GCC 15.2 Release, standard renibble, Zstd 1.5.7 level −1, one worker on CPU 2 of an i9-12900HK. The laptop was on battery. Compare timings within this run.
 - A temporary copy of the [benchmark adapter](../../../src/xrif_backend.c) accepted `pixelL` for renibble and passed `XRIF_DIFFERENCE_PIXELL` to `xrif_configure`. It checked the active method and recorded stage times after each round trip. Both methods used the same unmodified XRIF shared library and benchmark verification loop. The checked-in CLI remains unchanged.
@@ -23,7 +23,7 @@ Keep PREVIOUS as the baseline. PIXELL increased payload by 6.59% on PWFS1 and sa
 
 ## Stage times and interpretation
 
-The [encoder](../../../../xrif/src/xrif.c) fuses PREVIOUS with renibble when compressing into the raw buffer. PIXELL makes two passes. The first timing column combines differencing and packing per iteration. Each column is a separate median in milliseconds, so columns need not sum to the median total.
+The [encoder](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/src/xrif.c) fuses PREVIOUS with renibble when compressing into the raw buffer. PIXELL makes two passes. The first timing column combines differencing and packing per iteration. Each column is a separate median in milliseconds, so columns need not sum to the median total.
 
 | Cube | Method | Difference + pack | Zstd encode | Zstd decode | Unpack | Undo difference |
 |---|---|---:|---:|---:|---:|---:|
@@ -40,7 +40,7 @@ All 36 measured round trips passed. Both methods saw matching input fingerprints
 
 ## Separating the predictor from the Rice coding step
 
-The [Rice comparison](../../../external/cfitsio/rice.md) uses the previous 16-bit sample in memory, even at row and frame boundaries. XRIF's PIXEL0 restarts at each plane. PIXELL predicts row starts from above and restarts at each plane. The [optimized Rice encoder](../../../../xrif/src/optimized_ricecomp.c) preserves the stock stream exactly.
+The [Rice comparison](../../../external/cfitsio/rice.md) uses the previous 16-bit sample in memory, even at row and frame boundaries. XRIF's PIXEL0 restarts at each plane. PIXELL predicts row starts from above and restarts at each plane. The [optimized Rice encoder](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/src/optimized_ricecomp.c) preserves the stock stream exactly.
 
 To separate these effects, a temporary probe crossed three predictors with two coding methods on the same full cubes at `054e8e3`. The table reports payload bytes and the reduction relative to renibble with Zstd level −1 on the same predictor. The experimental combinations measure size only.
 

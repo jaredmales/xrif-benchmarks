@@ -2,7 +2,7 @@
 
 ## Comparison
 
-Extend the [camera comparisons](../../../README.md#camera-comparison-plots) with [adaptive zlib](../../../../xrif/agents/plans/2026-12/2026-12-25-adaptive-zlib.md). Omit Blosc2 from the plots and the timed run to avoid its long encode times. The Blosc2 benchmark remains available.
+Extend the [camera comparisons](../../../README.md#camera-comparison-plots) with [adaptive zlib](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-25-adaptive-zlib.md). Omit Blosc2 from the plots and the timed run to avoid its long encode times. The Blosc2 benchmark remains available.
 
 Reuse the 23 non-Blosc2 cases per cube from the [earlier AC run](2026-12-25-ac-camera-benchmarks.md), preserved in Git at `ea9bf35`. These include the paired, byte-identical stock and optimized Rice results. Measure seven additional cases per cube on the same host. This extends an earlier run, so small timing differences may reflect changes in system load or clocks. The measurements compare the complete XRIF pipelines, including any transform changes since the earlier run.
 

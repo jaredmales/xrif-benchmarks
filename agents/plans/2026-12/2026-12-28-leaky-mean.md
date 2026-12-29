@@ -68,7 +68,7 @@ The smallest source crop favors tracking while the background favors the full me
 
 ### Interaction with the in-progress Hybrid sampler
 
-The [new encoder](../../../../xrif/agents/plans/2026-12/2026-12-28-hybrid-throughput.md) changes which planes it stores literally. Compare the predictors again within this build.
+The [new encoder](https://github.com/jaredmales/xrif/blob/ad9aebf62d6ed7361ffcc7ebac867cfaac62989e/agents/plans/2026-12/2026-12-28-hybrid-throughput.md) changes which planes it stores literally. Compare the predictors again within this build.
 
 | Camera | MEAN-100 | EMA | EMA change |
 | --- | ---: | ---: | ---: |
